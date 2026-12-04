@@ -18,6 +18,11 @@
          GLOBAL FOOTER
          ========================================================================== -->
     <Footer />
+
+    <!-- ==========================================================================
+         FLOATING CALL BUTTON
+         ========================================================================== -->
+    <FloatingCallButton />
   </main>
 </template>
 
@@ -35,11 +40,12 @@ import Catalog from './components/Catalog.vue';
 import Reviews from './components/Reviews.vue';
 import Founder from './components/Founder.vue';
 import Footer from './components/Footer.vue';
+import FloatingCallButton from './components/FloatingCallButton.vue';
 
 // ==========================================================================
 // LENIS SMOOTH SCROLL INITIALIZATION
 // ==========================================================================
-//We use `shallowRef` and `provide` to pass Lenis to `Header.vue`.
+// We use `shallowRef` and `provide` to pass Lenis to `Header.vue`.
 const lenis = shallowRef(null);
 provide('lenis', lenis);
 
@@ -47,7 +53,6 @@ let rafId;
 
 // Global anchor link click interceptor
 const handleAnchorClick = (e) => {
- 
   if (e.defaultPrevented) return;
 
   const anchor = e.target.closest('a');
@@ -57,15 +62,18 @@ const handleAnchorClick = (e) => {
     
     e.preventDefault(); 
     
-    
     if (target === '#top' || target === '#') {
       lenis.value?.scrollTo(0, {
         duration: 1.5,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
       });
     } else {
-     
-      lenis.value?.scrollTo(target, {
+      const resolvedTarget =
+        target === '#contacts' && !document.querySelector('#contacts')
+          ? '#footer'
+          : target;
+
+      lenis.value?.scrollTo(resolvedTarget, {
         offset: -100, 
         duration: 1.5, 
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
@@ -124,7 +132,7 @@ onUnmounted(() => {
    SMOOTH SCROLL OFFSET FIX
    ========================================================================== */
 /* 
-Vickory uses :deep() to reach root <section> elements 
+  Uses :deep() to reach root <section> elements 
   in the middle of the subsidiary components. This protects headers from being overwritten 
   with a fixed header when going directly to the main message (#id).
 */

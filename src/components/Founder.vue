@@ -1,326 +1,248 @@
 <template>
   <section class="founder-section">
     <div class="founder-container">
-      
-      <!-- ==========================================================================
-           TEXT BLOCK (OVERLAYS IMAGE)
-           ========================================================================== -->
-      <div class="founder-quote-box animate-on-scroll fade-up delay-100">
-        
-        <h2 class="quote-title">Безкомпромісність у кожному міліметрі.</h2>
-        
-        <p class="quote-text">
-          <span>Моя головна мета — створити простір, де ідеальна геометрія та якість матеріалів відчуваються щоразу, коли ви торкаєтесь наших меблів.</span>
-          <span class="desktop-only-text"> Я особисто контролюю кожен проєкт від першого креслення до фінального зазору на монтажі, адже за кожним об'єктом стоїть моя репутація.</span>
-        </p>
-        
-        <div class="founder-signature">
-          <div class="signature-details">
-            <span class="name">Роман</span>
-            <span class="role">Засновник мануфактури GEOMETRIYA</span>
-          </div>
-          <div class="signature-line"></div>
-        </div>
-      </div>
-
-<!-- ==========================================================================
-           VISUAL BLOCK
-           ========================================================================== -->
-      <div class="founder-visual">
-        <div class="image-wrapper animate-on-scroll fade-up">
-          <img 
-            src="/src/assets/founder.png" 
-            alt="Роман, Засновник GEOMETRIYA" 
+      <div class="founder-card animate-on-scroll">
+        <div class="founder-visual">
+          <img
+            :src="founderImg"
+            :alt="t.alt"
             class="founder-image"
             loading="lazy"
             decoding="async"
-            width="404"
-            height="340"
           />
         </div>
-      </div>
 
+        <div class="founder-content">
+          <h2 class="quote-title">{{ t.title }}</h2>
+          <p class="quote-text">{{ t.text }}</p>
+
+          <div class="founder-author">
+            <img
+              :src="founderImg"
+              :alt="t.alt"
+              class="author-avatar"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="author-meta">
+              <span class="name">{{ t.name }}</span>
+              <span class="role">{{ t.role }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from "vue";
+import founderImg from "../assets/founder.png";
+
+const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
+const onLangChange = (e) => {
+  lang.value = e.detail;
+};
+
+const dictionary = {
+  ua: {
+    title: "Відповідаю за кожен міліметр особисто.",
+    text: "Контролюю проєкт від лазерного заміру до фінального монтажу.",
+    name: "Роман",
+    role: "Засновник GEOMETRIYA",
+    alt: "Роман, Засновник GEOMETRIYA",
+  },
+  en: {
+    title: "Personal accountability for every millimeter.",
+    text: "I oversee every project from laser survey to final installation.",
+    name: "Roman",
+    role: "Founder, GEOMETRIYA",
+    alt: "Roman, Founder of GEOMETRIYA",
+  },
+};
+
+const t = computed(() => dictionary[lang.value] || dictionary.ua);
 
 let observer = null;
 
 onMounted(() => {
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target); 
-      }
-    });
-  }, {
-    threshold: 0.15, 
-    rootMargin: "0px 0px -50px 0px"
-  });
+  window.addEventListener("geom-lang-change", onLangChange);
 
-  document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+  observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  document.querySelectorAll(".founder-section .animate-on-scroll").forEach((el) => {
     observer.observe(el);
   });
 });
 
 onUnmounted(() => {
+  window.removeEventListener("geom-lang-change", onLangChange);
   if (observer) observer.disconnect();
 });
 </script>
 
 <style scoped>
-/* ==========================================================================
-   BASE LAYOUT
-   ========================================================================== */
 .founder-section {
   width: 100%;
-  padding: 160px 0;
-  background-color: #ffffff;
-  overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  padding: 96px 0;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EAEAE6;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .founder-container {
-  position: relative;
-  display: flex;
-  align-items: center;
+  max-width: 1120px;
   width: 100%;
-  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 36px;
+  box-sizing: border-box;
 }
 
-/* ==========================================================================
-   VISUAL ASSET (RIGHT ALIGNED)
-   ========================================================================== */
+.founder-card {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  background-color: #F9F9F8;
+  border: 1px solid #EAEAE6;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
 .founder-visual {
   position: relative;
-  z-index: 1;
-  width: 65%;
-  margin-left: auto; 
-}
-
-.image-wrapper {
-  width: 100%;
-  height: 700px;
-  overflow: hidden;
-  border-radius: 32px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
+  border-right: 1px solid #EAEAE6;
+  background-color: #EFEFEC;
 }
 
 .founder-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.02);
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  object-position: center top;
+  display: block;
 }
 
-.founder-container:hover .founder-image {
-  transform: scale(1.05);
-}
-
-/* ==========================================================================
-   TEXT BLOCK (LEFT ALIGNED OVERLAY)
-   ========================================================================== */
-.founder-quote-box {
-  position: absolute;
-  left: 40px;
-  z-index: 10;
-  width: 45%;
-  padding: 80px 72px;
-  background-color: rgba(255, 255, 255, 0.85) !important; 
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 24px;
-  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.06), 0 10px 20px rgba(0, 0, 0, 0.03);
-  transform: translateZ(0); 
+.founder-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 40px;
 }
 
 .quote-title {
-  position: relative;
-  z-index: 2;
-  margin: 0 0 24px 0;
-  font-size: 35.2px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #050505;
+  margin: 0 0 12px 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  color: #181818;
 }
 
 .quote-text {
-  position: relative;
-  z-index: 2;
-  margin: 0 0 48px 0;
-  font-size: 18.4px;
-  font-weight: 300;
-  line-height: 1.7;
-  color: #4a4a4a;
+  margin: 0 0 24px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #555555;
 }
 
-/* ==========================================================================
-   SIGNATURE DETAILS
-   ========================================================================== */
-.founder-signature {
+.founder-author {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #EAEAE6;
 }
 
-.signature-details {
+.author-avatar {
+  display: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid #E5E5E0;
+  flex-shrink: 0;
+}
+
+.author-meta {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .name {
-  font-size: 20px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: #050505;
+  color: #181818;
 }
 
 .role {
-  margin-top: 4px;
-  font-size: 14.4px;
-  color: #888888;
+  font-size: 13px;
+  color: #666662;
 }
 
-.signature-line {
-  flex-grow: 1;
-  height: 1px;
-  margin-top: 8px;
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
-/* ==========================================================================
-   SCROLL REVEAL ANIMATIONS
-   ========================================================================== */
 .animate-on-scroll {
   opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  will-change: transform, opacity;
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.fade-up { transform: translateY(40px); }
 
 .animate-on-scroll.is-revealed {
   opacity: 1;
   transform: translateY(0);
 }
 
-.delay-100 { transition-delay: 0.1s !important; }
-
-/* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
-@media (max-width: 1200px) {
-  .founder-quote-box {
-    width: 55%;
-    padding: 64px 48px;
-  }
-  .founder-visual {
-    width: 60%;
-  }
-  .image-wrapper {
-    height: 600px;
-  }
-}
-
-@media (max-width: 992px) {
-  .founder-container {
-    flex-direction: column;
-    padding: 0 24px;
-  }
-  
-  .founder-visual {
-    width: 100%;
-    margin-left: 0;
-  }
-  
-  .image-wrapper {
-    height: 500px;
-  }
-
-  .founder-quote-box {
-    position: relative;
-    left: 0;
-    width: 90%;
-    margin-top: -120px; 
-    padding: 48px;
-  }
-}
-
 @media (max-width: 768px) {
   .founder-section {
-    padding: 100px 0;
-  }
-  
-  .image-wrapper {
-    height: 400px;
-    border-radius: 24px;
+    padding: 68px 0;
   }
 
-  .founder-quote-box {
-    width: 95%;
-    margin-top: -80px;
-    padding: 40px 32px;
-    border-radius: 20px;
+  .founder-container {
+    padding: 0 24px;
   }
 
-  .quote-title {
-    font-size: 28px;
+  .founder-card {
+    grid-template-columns: 1fr;
+    border-radius: 12px;
   }
 
-  .quote-text {
-    margin-bottom: 32px;
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  .founder-section {
-    padding: 80px 0;
-  }
-  
-  .image-wrapper {
-    height: 340px; 
-    border-radius: 20px;
-  }
-
-  .founder-quote-box {
-    width: calc(100% - 16px); 
-    margin-top: -60px;
-    padding: 32px 24px; 
-    border-radius: 16px;
-  }
-
-  .quote-title {
-    margin-bottom: 16px;
-    font-size: 24px; 
-  }
-
-  .desktop-only-text {
+  .founder-visual {
     display: none;
   }
 
+  .founder-content {
+    padding: 24px;
+  }
+
+  .quote-title {
+    font-size: 23px;
+    margin-bottom: 10px;
+  }
+
   .quote-text {
-    margin-bottom: 24px;
-    font-size: 15px; 
-    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 20px;
   }
 
-  .name {
-    font-size: 18.4px;
+  .founder-author {
+    padding-top: 14px;
   }
 
-  .role {
-    font-size: 13.6px;
+  .author-avatar {
+    display: block;
   }
 }
 </style>

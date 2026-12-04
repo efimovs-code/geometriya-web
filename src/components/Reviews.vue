@@ -1,183 +1,279 @@
 <template>
   <section id="reviews" class="reviews-section">
     <div class="reviews-container">
-      
-      <!-- ==========================================================================
-           SECTION HEADER
-           ========================================================================== -->
-      <div class="section-header">
-        <span class="subtitle animate-on-scroll fade-up">Репутація</span>
-        <h2 class="title animate-on-scroll fade-up delay-100">
-          Що кажуть <br/> наші клієнти
-        </h2>
+      <div class="section-header animate-on-scroll">
+        <span class="eyebrow">{{ t.eyebrow }}</span>
+        <h2 class="title">{{ t.title }}</h2>
       </div>
+    </div>
 
-      <!-- ==========================================================================
-           REVIEWS GRID
-           ========================================================================== -->
-      <div class="reviews-grid">
-        <article 
-          v-for="(review, index) in reviews" 
-          :key="index" 
-          class="review-card animate-on-scroll fade-up"
-          :style="{ transitionDelay: `${index * 0.15}s` }"
-        >
-          <div class="stars">
-            <svg v-for="i in 5" :key="`star-${index}-${i}`" class="star-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
-          </div>
-          
-          <p class="review-text">«{{ review.text }}»</p>
-          
-          <div class="review-author">
-            <span class="author-name">{{ review.name }}</span>
-            <span class="author-project">{{ review.project }}</span>
-          </div>
-        </article>
-      </div>
-
-      <!-- ==========================================================================
-           ACTION BUTTON (GOOGLE REVIEWS)
-           ========================================================================== -->
-      <div class="reviews-action">
-        <div class="btn-wrapper animate-on-scroll fade-up delay-200">
-          <a href="https://www.google.com/maps/place/..." target="_blank" rel="noopener noreferrer" class="btn-google">
-            <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-            </svg>
-            Читати всі відгуки на Google
-          </a>
+    <div
+      ref="trackRef"
+      class="swipe-track animate-on-scroll"
+      @scroll.passive="handleTrackScroll"
+      @scrollend="handleTrackScroll"
+    >
+      <article
+        v-for="(review, idx) in t.reviews"
+        :key="review.name"
+        ref="cardRefs"
+        class="swipe-card"
+        :class="{ 'is-active': activeIndex === idx }"
+        @click="handleCardClick(idx)"
+      >
+        <div class="stars" aria-label="5 out of 5 stars">
+          <svg
+            v-for="i in 5"
+            :key="`star-${idx}-${i}`"
+            class="star-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path
+              d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+            />
+          </svg>
         </div>
-      </div>
 
+        <p class="review-text">{{ review.text }}</p>
+
+        <div class="review-author">
+          <span class="author-name">{{ review.name }}</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="reviews-container">
+      <div class="reviews-action animate-on-scroll">
+        <a
+          href="https://www.google.com/search?q=GEOMETRIYA+%D0%BC%D0%B0%D0%BD%D1%83%D1%84%D0%B0%D0%BA%D1%82%D1%83%D1%80%D0%B0+%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%D0%B2+%D0%9A%D0%B8%D1%97%D0%B2"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-google"
+        >
+          <span class="btn-google-inner">
+            <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                fill="#4285F4"
+              />
+              <path
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                fill="#34A853"
+              />
+              <path
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                fill="#FBBC05"
+              />
+              <path
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                fill="#EA4335"
+              />
+            </svg>
+            <span>{{ t.googleBtn }}</span>
+          </span>
+        </a>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from "vue";
 
-const reviews = ref([
-  {
-    name: "Анатолій Курочка",
-    project: "Індивідуальне замовлення",
-    text: "Дуже задоволений виготовленням меблів! Все зроблено якісно, акуратно та точно за розмірами. Гарний дизайн, міцні матеріали та швидке виконання. Рекомендую!"
+const trackRef = ref(null);
+const cardRefs = ref([]);
+const activeIndex = ref(0);
+
+const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
+const onLangChange = (e) => {
+  lang.value = e.detail;
+};
+
+const dictionary = {
+  ua: {
+    eyebrow: "Відгуки",
+    title: "Відгуки клієнтів.",
+    googleBtn: "Усі відгуки на Google",
+    reviews: [
+      {
+        name: "Анатолій Курочка",
+        text: "Дуже задоволений виготовленням меблів. Все зроблено якісно, акуратно та точно за розмірами.",
+      },
+      {
+        name: "Софія",
+        text: "Гарне поєднання дизайну та функціональності. Видно, що робота виконана індивідуально, а не на потік.",
+      },
+      {
+        name: "Микита Косенчук",
+        text: "Меблева мануфактура, якій можна довіряти. Працюють чесно та відповідально.",
+      },
+    ],
   },
-  {
-    name: "Софія",
-    project: "Клієнт мануфактури",
-    text: "Гарне поєднання дизайну та функціональності. Видно, що робота виконана не на потік."
+  en: {
+    eyebrow: "Reviews",
+    title: "Client Reviews.",
+    googleBtn: "All reviews on Google",
+    reviews: [
+      {
+        name: "Anatolii Kurochka",
+        text: "Very satisfied with the furniture manufacturing. Everything was done cleanly, accurately, and to exact dimensions.",
+      },
+      {
+        name: "Sofiia",
+        text: "A great balance of design and functionality. You can tell the work is bespoke, not mass-produced.",
+      },
+      {
+        name: "Mykyta Kosenchuk",
+        text: "A furniture manufactory you can trust. Honest work and full accountability for the result.",
+      },
+    ],
   },
-  {
-    name: "Микита Косенчук",
-    project: "Комплексне меблювання",
-    text: "Меблева мануфактура, якій можна довіряти. Працюють чесно та відповідально."
+};
+
+const t = computed(() => dictionary[lang.value] || dictionary.ua);
+
+const handleTrackScroll = () => {
+  const track = trackRef.value;
+  if (!track || !cardRefs.value.length) return;
+
+  const maxScroll = track.scrollWidth - track.clientWidth;
+  if (maxScroll > 0 && track.scrollLeft >= maxScroll - 4) {
+    activeIndex.value = cardRefs.value.length - 1;
+    return;
   }
-]);
+
+  const baseOffset = cardRefs.value[0]?.offsetLeft || 24;
+  let closestIdx = 0;
+  let minDistance = Infinity;
+
+  cardRefs.value.forEach((el, idx) => {
+    if (!el) return;
+    const targetScroll = el.offsetLeft - baseOffset;
+    const dist = Math.abs(track.scrollLeft - targetScroll);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestIdx = idx;
+    }
+  });
+
+  activeIndex.value = closestIdx;
+};
+
+const scrollToCard = (idx) => {
+  const track = trackRef.value;
+  const target = cardRefs.value[idx];
+  if (!track || !target) return;
+
+  const baseOffset = cardRefs.value[0]?.offsetLeft || 24;
+  const left = target.offsetLeft - baseOffset;
+  track.scrollTo({
+    left: Math.max(0, left),
+    behavior: "smooth",
+  });
+  activeIndex.value = idx;
+};
+
+const handleCardClick = (idx) => {
+  if (window.innerWidth <= 992 && activeIndex.value !== idx) {
+    scrollToCard(idx);
+  }
+};
 
 let observer = null;
 
 onMounted(() => {
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target); 
-      }
-    });
-  }, {
-    threshold: 0.15, 
-    rootMargin: "0px 0px -50px 0px"
-  });
+  window.addEventListener("geom-lang-change", onLangChange);
 
-  document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+  observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  document.querySelectorAll("#reviews .animate-on-scroll").forEach((el) => {
     observer.observe(el);
   });
 });
 
 onUnmounted(() => {
+  window.removeEventListener("geom-lang-change", onLangChange);
   if (observer) observer.disconnect();
 });
 </script>
 
 <style scoped>
-/* ==========================================================================
-   BASE SECTION STYLES
-   ========================================================================== */
 .reviews-section {
   width: 100%;
-  padding: 120px 0;
-  background-color: #f8f8f8; 
-  color: #050505; 
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  padding: 104px 0;
+  background-color: #F9F9F8;
+  border-bottom: 1px solid #EAEAE6;
+  color: #181818;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
 }
 
 .reviews-container {
+  max-width: 1360px;
   width: 100%;
-  max-width: 1400px;
   margin: 0 auto;
   padding: 0 40px;
+  box-sizing: border-box;
 }
 
-/* ==========================================================================
-   SECTION HEADER
-   ========================================================================== */
 .section-header {
-  margin-bottom: 80px;
   text-align: center;
+  margin: 0 auto 52px;
 }
 
-.subtitle {
+.eyebrow {
   display: block;
-  margin-bottom: 20px;
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 2.8px;
-  color: #a0a0a0;
+  color: #8E8E8A;
 }
 
 .title {
   margin: 0;
-  font-size: 56px;
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -1.12px;
-  color: #795c46; 
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(26px, 6.8vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #181818;
 }
 
-/* ==========================================================================
-   REVIEWS GRID & CARDS
-   ========================================================================== */
-.reviews-grid {
+.swipe-track {
+  position: relative;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px;
-  margin-bottom: 64px;
+  box-sizing: border-box;
 }
 
-.review-card {
+.swipe-card {
   display: flex;
   flex-direction: column;
-  padding: 48px 40px;
-  background: #ffffff; 
-  border: 1px solid rgba(0, 0, 0, 0.03); 
-  border-radius: 24px;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, box-shadow 0.5s ease;
-  will-change: transform, border-color, box-shadow;
-  transform: translateZ(0);
-}
-
-.review-card:hover {
-  border-color: rgba(197, 160, 89, 0.3); 
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04); 
+  min-height: 300px;
+  padding: 44px 34px;
+  background-color: #FFFFFF;
+  border: 1px solid #EAEAE6;
+  border-radius: 16px;
+  box-sizing: border-box;
 }
 
 .stars {
@@ -187,164 +283,167 @@ onUnmounted(() => {
 }
 
 .star-icon {
-  width: 20px;
-  height: 20px;
-  color: #c5a059;
+  width: 16px;
+  height: 16px;
+  color: #C2591C;
 }
 
 .review-text {
   flex-grow: 1;
-  margin: 0 0 40px 0;
-  font-size: 17.6px;
-  font-weight: 400; 
-  line-height: 1.7;
-  color: #4a4a4a; 
+  margin: 0 0 32px 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #333333;
 }
 
 .review-author {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05); 
+  padding-top: 20px;
+  border-top: 1px solid #F0F0EC;
 }
 
 .author-name {
-  font-size: 17.6px;
-  font-weight: 500;
-  color: #050505; 
+  font-size: 15px;
+  font-weight: 600;
+  color: #181818;
 }
 
-.author-project {
-  font-size: 13.6px;
-  color: #888888; 
-}
-
-/* ==========================================================================
-   CALL TO ACTION BUTTON (GOOGLE REVIEWS)
-   ========================================================================== */
+/* Bottom CTA — sized to match Catalog & Expertise buttons without edge-hover jitter */
 .reviews-action {
   display: flex;
   justify-content: center;
-}
-
-.btn-wrapper {
-  display: inline-flex;
-  margin-top: -4px;
-  padding-top: 4px;
+  margin-top: 56px;
+  width: 100%;
 }
 
 .btn-google {
   display: inline-flex;
+  padding: 0;
+  background: transparent;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-google-inner {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 16px 32px;
-  font-size: 15.2px;
+  gap: 10px;
+  padding: 24px 80px;
+  background-color: #FFFFFF;
+  color: #181818;
+  border: 1px solid #DCDCD6;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 500;
-  text-decoration: none;
-  color: #050505; 
-  background-color: #ffffff; 
-  border: 1px solid rgba(0, 0, 0, 0.05); 
-  border-radius: 100px; 
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, background-color, box-shadow, border-color;
-  transform: translateZ(0);
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .google-icon {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
-.btn-wrapper:hover .btn-google {
-  background-color: #f0f0f0; 
-  border-color: #050505; 
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+@media (hover: hover) and (pointer: fine) {
+  .btn-google:hover .btn-google-inner {
+    border-color: #181818;
+    background-color: #F7F7F5;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(24, 24, 24, 0.06);
+  }
 }
 
-/* ==========================================================================
-   SCROLL REVEAL ANIMATIONS
-   ========================================================================== */
+.btn-google:active .btn-google-inner {
+  transform: scale(0.98);
+}
+
 .animate-on-scroll {
   opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.fade-up { transform: translateY(40px); }
 
 .animate-on-scroll.is-revealed {
   opacity: 1;
   transform: translateY(0);
 }
 
-.delay-100 { transition-delay: 0.1s !important; }
-.delay-200 { transition-delay: 0.2s !important; }
-
-/* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
-@media (max-width: 1024px) {
-  .reviews-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .reviews-section {
-    padding: 80px 0;
+    padding: 72px 0;
   }
-  
+
   .reviews-container {
     padding: 0 24px;
   }
-  
-  .title {
-    font-size: 38px;
-    white-space: nowrap;
+
+  .section-header {
+    margin-bottom: 28px;
   }
 
-  .reviews-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .swipe-track {
+    display: flex;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 24px;
+    padding: 0 24px;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
 
-  .review-card {
+  .swipe-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swipe-card {
+    flex: 0 0 calc(100vw - 76px);
+    max-width: 360px;
+    min-height: 240px;
     padding: 32px 24px;
-    transition-delay: 0s !important;
-  }
-  
-  .btn-wrapper, .btn-google {
-    width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .title {
-    font-size: 30px;
-    white-space: nowrap;
+    border-radius: 14px;
+    scroll-snap-align: start;
+    opacity: 1;
   }
 
-  .review-card {
-    padding: 24px 20px;
+  .stars {
+    margin-bottom: 18px;
   }
 
   .review-text {
-    margin-bottom: 24px;
-    font-size: 16px; 
+    margin-bottom: 26px;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .review-author {
+    padding-top: 16px;
+  }
+
+  .author-name {
+    font-size: 14px;
+  }
+
+  .reviews-action {
+    margin-top: 32px;
   }
 
   .btn-google {
-    gap: 8px; 
-    padding: 16px 0; 
-    font-size: 11.5px;
-    white-space: nowrap;
+    width: 100%;
+    max-width: 360px;
   }
 
-  .google-icon {
-    width: 20px;
-    height: 20px;
+  .btn-google-inner {
+    width: 100%;
+    padding: 20px 24px;
+    font-size: 14px;
   }
 }
 </style>

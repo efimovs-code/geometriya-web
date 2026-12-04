@@ -1,404 +1,605 @@
 <template>
-  <header
-    class="header-section"
-    :class="{
-      'is-scrolled': isScrolled,
-      'is-hidden': isHidden,
-    }"
-  >
+  <header class="site-header" :class="{ 'is-scrolled': isScrolled }">
     <div class="header-container">
-      <!-- The logo references #top -->
-      <a href="#top" class="logo" @click="handleNavClick($event, '#top')"> GEOMETRIYA </a>
+      <div class="header-left">
+        <a href="#top" class="brand-logo" @click.prevent="handleLogoClick">
+          GEOMETRIYA
+        </a>
 
-      <nav class="desktop-nav">
-        <!-- Navigation with a custom click handler -->
-        <a href="#expertise" class="nav-link" @click="handleNavClick($event, '#expertise')">Послуги</a>
-        <a href="#portfolio" class="nav-link" @click="handleNavClick($event, '#portfolio')">Проєкти</a>
-        <a href="#reviews" class="nav-link" @click="handleNavClick($event, '#reviews')">Про нас</a>
-        <a href="#footer" class="nav-link" @click="handleNavClick($event, '#footer')">Зв'язатися</a>
-      </nav>
-
-      <div class="desktop-action">
-        <div class="btn-wrapper">
-          <button class="btn-contact" @click="openContactModal">Обговорити проєкт</button>
-        </div>
-      </div>
-
-      <button
-        class="burger-btn"
-        :class="{ 'is-active': isMobileMenuOpen }"
-        @click="toggleMenu"
-        aria-label="Toggle Menu"
-      >
-        <span class="burger-line"></span>
-        <span class="burger-line"></span>
-      </button>
-    </div>
-
-    <div class="mobile-menu" :class="{ 'is-open': isMobileMenuOpen }">
-      <div class="mobile-menu-content">
-        <nav class="mobile-nav">
-          <a href="#expertise" class="mobile-link" @click="handleNavClick($event, '#expertise')">Послуги</a>
-          <a href="#portfolio" class="mobile-link" @click="handleNavClick($event, '#portfolio')">Проєкти</a>
-          <a href="#reviews" class="mobile-link" @click="handleNavClick($event, '#reviews')">Про нас</a>
-          <a href="#footer" class="mobile-link" @click="handleNavClick($event, '#footer')">Зв'язатися</a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a
+            v-for="item in t.nav"
+            :key="item.href"
+            :href="item.href"
+            class="nav-link"
+            @click.prevent="scrollToSection(item.href)"
+          >
+            {{ item.label }}
+          </a>
         </nav>
+      </div>
 
-        <div class="mobile-footer">
-          <span class="mobile-contact">Київ, вул. Спаська, 31-б</span>
-          <a href="tel:+380956284131" class="mobile-phone">+380 (95) 628-41-31</a>
+      <div class="header-right">
+        <button type="button" class="btn-header-cta" @click="openModal">
+          {{ t.cta }}
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button
+            type="button"
+            class="lang-btn"
+            :class="{ 'is-active': lang === 'ua' }"
+            @click="setLang('ua')"
+          >
+            UA
+          </button>
+          <span class="lang-divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="lang-btn"
+            :class="{ 'is-active': lang === 'en' }"
+            @click="setLang('en')"
+          >
+            EN
+          </button>
         </div>
+
+        <button
+          type="button"
+          class="burger-btn"
+          :aria-expanded="isMenuOpen"
+          aria-controls="mobile-side-drawer"
+          aria-label="Open menu"
+          @click="openMenu"
+        >
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+        </button>
       </div>
     </div>
-  </header>
 
-  <Teleport to="body">
-    <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
-  </Teleport>
+    <!-- Right-side off-canvas drawer -->
+    <Teleport to="body">
+      <Transition name="backdrop-fade">
+        <div
+          v-if="isMenuOpen"
+          class="drawer-backdrop"
+          aria-hidden="true"
+          @click="closeMenu"
+        ></div>
+      </Transition>
+
+      <Transition name="drawer-slide">
+        <aside
+          v-if="isMenuOpen"
+          id="mobile-side-drawer"
+          class="side-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
+          <div class="drawer-top">
+            <button
+              type="button"
+              class="drawer-close-btn"
+              aria-label="Close menu"
+              @click="closeMenu"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 4L14 14M14 4L4 14"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="drawer-nav">
+            <a
+              v-for="item in t.nav"
+              :key="`drawer-${item.href}`"
+              :href="item.href"
+              class="drawer-nav-link"
+              @click.prevent="handleMobileNav(item.href)"
+            >
+              {{ item.label }}
+            </a>
+          </nav>
+
+          <div class="drawer-bottom">
+            <button
+              type="button"
+              class="btn-drawer-cta"
+              @click="handleMobileCta"
+            >
+              {{ t.cta }}
+            </button>
+          </div>
+        </aside>
+      </Transition>
+
+      <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
+    </Teleport>
+  </header>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, inject } from "vue";
+import { ref, computed, watch, inject, onMounted, onUnmounted } from "vue";
 import ContactModal from "./ContactModal.vue";
 
-const isScrolled = ref(false);
-const isHidden = ref(false);
-const isMobileMenuOpen = ref(false);
+const lenis = inject("lenis", null);
+
+const isMenuOpen = ref(false);
 const isModalOpen = ref(false);
+const isScrolled = ref(false);
 
-const lenis = inject('lenis'); 
+const lang = ref(
+  typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
+);
 
-let lastScrollY = 0;
+const dictionary = {
+  ua: {
+    nav: [
+      { label: "Напрями", href: "#expertise" },
+      { label: "Проєкти", href: "#portfolio" },
+      { label: "Відгуки", href: "#reviews" },
+      { label: "Контакти", href: "#contacts" },
+    ],
+    cta: "Залишити заявку",
+  },
+  en: {
+    nav: [
+      { label: "Directions", href: "#expertise" },
+      { label: "Projects", href: "#portfolio" },
+      { label: "Reviews", href: "#reviews" },
+      { label: "Contacts", href: "#contacts" },
+    ],
+    cta: "Request a quote",
+  },
+};
 
-const handleScroll = () => {
-  if (window.innerWidth <= 992) {
-    isScrolled.value = false;
-    isHidden.value = false;
-    lastScrollY = window.scrollY;
+const t = computed(() => dictionary[lang.value] || dictionary.ua);
+
+watch(isMenuOpen, (open) => {
+  if (typeof document !== "undefined") {
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  if (lenis?.value) {
+    open ? lenis.value.stop() : lenis.value.start();
+  }
+});
+
+const setLang = (nextLang) => {
+  if (lang.value === nextLang) return;
+  lang.value = nextLang;
+  if (typeof window !== "undefined") {
+    localStorage.setItem("geom_lang", nextLang);
+    window.dispatchEvent(new CustomEvent("geom-lang-change", { detail: nextLang }));
+  }
+};
+
+const onExternalLangChange = (e) => {
+  if (e.detail && e.detail !== lang.value) {
+    lang.value = e.detail;
+  }
+};
+
+const scrollToSection = (href) => {
+  if (href === "#top") {
+    if (lenis?.value) {
+      lenis.value.scrollTo(0, { duration: 1.2 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     return;
   }
 
-  const currentScrollY = window.scrollY;
-  isScrolled.value = currentScrollY > 50;
+  const target =
+    document.querySelector(href) ||
+    (href === "#contacts" ? document.querySelector("#footer") : null);
 
-  if (currentScrollY > lastScrollY && currentScrollY > 200) {
-    if (!isMobileMenuOpen.value && !isModalOpen.value) {
-      isHidden.value = true;
+  if (target) {
+    if (lenis?.value) {
+      lenis.value.scrollTo(target, { offset: -80, duration: 1.2 });
+    } else {
+      const headerOffset = 72;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
-  } else {
-    isHidden.value = false;
-  }
-
-  lastScrollY = currentScrollY;
-};
-
-const toggleMenu = () => {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-  document.body.style.overflow = isMobileMenuOpen.value ? "hidden" : "";
-};
-
-const handleNavClick = (e, target) => {
-  e.preventDefault(); 
-
-  if (isMobileMenuOpen.value) {
-    isMobileMenuOpen.value = false;
-    document.body.style.overflow = "";
-
-    if (lenis && lenis.value) {
-      lenis.value.resize();
-    }
-
-    // Extended delay to guarantee UI is ready before extreme slow scroll
-    setTimeout(() => {
-      scrollToTarget(target);
-    }, 350);
-  } else {
-    scrollToTarget(target);
   }
 };
 
-const scrollToTarget = (target) => {
-  const isMobile = window.innerWidth <= 992;
-
-  if (lenis && lenis.value) {
-    lenis.value.scrollTo(target === '#top' ? 0 : target, {
-      offset: target === '#top' ? 0 : -100,
-      // Ultra-slow duration: 8.5 seconds on mobile for maximum float
-      duration: isMobile ? 8.5 : 4.0, 
-      // Power 8 curve (Octic Out) for an extremely long, weightless deceleration
-      easing: (t) => 1 - Math.pow(1 - t, 8) 
-    });
-  } else if (target !== '#top') {
-    document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
-  }
+const handleLogoClick = () => {
+  isMenuOpen.value = false;
+  scrollToSection("#top");
 };
 
-const openContactModal = () => {
+const openMenu = () => {
+  isMenuOpen.value = true;
+};
+
+const closeMenu = () => {
+  isMenuOpen.value = false;
+};
+
+const handleMobileNav = (href) => {
+  isMenuOpen.value = false;
+  setTimeout(() => {
+    scrollToSection(href);
+  }, 120);
+};
+
+const openModal = () => {
   isModalOpen.value = true;
 };
 
+const handleMobileCta = () => {
+  isMenuOpen.value = false;
+  setTimeout(() => {
+    isModalOpen.value = true;
+  }, 120);
+};
+
+const handleScroll = () => {
+  isScrolled.value = window.scrollY > 12;
+};
+
+const handleResize = () => {
+  if (window.innerWidth > 992 && isMenuOpen.value) {
+    isMenuOpen.value = false;
+  }
+};
+
+const handleKeydown = (e) => {
+  if (e.key === "Escape" && isMenuOpen.value) {
+    closeMenu();
+  }
+};
+
 onMounted(() => {
-  window.addEventListener("scroll", handleScroll);
+  handleScroll();
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  window.addEventListener("resize", handleResize, { passive: true });
+  window.addEventListener("keydown", handleKeydown);
+  window.addEventListener("geom-lang-change", onExternalLangChange);
 });
 
 onUnmounted(() => {
   window.removeEventListener("scroll", handleScroll);
-  document.body.style.overflow = "";
+  window.removeEventListener("resize", handleResize);
+  window.removeEventListener("keydown", handleKeydown);
+  window.removeEventListener("geom-lang-change", onExternalLangChange);
+  if (typeof document !== "undefined") {
+    document.body.style.overflow = "";
+  }
+  lenis?.value?.start();
 });
 </script>
 
 <style scoped>
-.header-section {
+.site-header {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
+  right: 0;
   z-index: 100;
-  padding: 32px 0;
-  box-sizing: border-box; 
-  background-color: transparent;
-  transition:
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.4s ease,
-    padding 0.4s ease,
-    box-shadow 0.4s ease;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  height: 76px;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-.header-section.is-hidden {
-  transform: translateY(-100%);
-}
-
-.header-section.is-scrolled {
-  padding: 16px 0;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+.site-header.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-bottom-color: #EAEAE6;
 }
 
 .header-container {
   max-width: 1400px;
-  width: 100%;
+  height: 100%;
   margin: 0 auto;
   padding: 0 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
-  z-index: 101;
+  box-sizing: border-box;
 }
 
-.logo {
-  font-size: 19.2px;
-  font-weight: 700;
-  letter-spacing: 2.88px;
-  color: #050505;
-  text-decoration: none;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+
+.brand-logo {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
+  text-decoration: none;
+  color: #181818;
+  white-space: nowrap;
 }
 
 .desktop-nav {
   display: flex;
-  gap: 40px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  align-items: center;
+  gap: 28px;
 }
 
 .nav-link {
-  font-size: 14.4px;
-  font-weight: 500;
-  color: #4a4a4a;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #555555;
   text-decoration: none;
-  transition: color 0.3s ease;
-  position: relative;
+  transition: color 0.2s ease;
+  white-space: nowrap;
 }
 
 .nav-link:hover {
-  color: #050505;
+  color: #181818;
 }
 
-.nav-link::after {
-  content: "";
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background-color: #c5a059;
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
 
-.nav-link:hover::after {
-  width: 100%;
-}
-
-.btn-wrapper {
+.btn-header-cta {
   display: inline-flex;
-  padding-top: 4px;
-  margin-top: -4px;
-}
-
-.btn-contact {
-  padding: 12px 32px; 
-  background-color: transparent;
-  color: #050505;
-  border: 1px solid rgba(5, 5, 5, 0.2);
-  border-radius: 100px; 
-  font-size: 13.6px;
-  font-weight: 600; 
-  text-transform: uppercase;
-  letter-spacing: 0.68px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  background-color: #C2591C;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, background-color, box-shadow, border-color;
-  transform: translateZ(0);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-wrapper:hover .btn-contact {
-  background-color: #050505;
-  color: #ffffff;
-  border-color: #050505;
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+.btn-header-cta:hover {
+  background-color: #A94B15;
+  transform: translateY(-1px);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-btn {
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #9A9A95;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.lang-btn.is-active {
+  color: #181818;
+  font-weight: 600;
+}
+
+.lang-btn:hover {
+  color: #181818;
+}
+
+.lang-divider {
+  width: 1px;
+  height: 12px;
+  background-color: #DCDCD6;
 }
 
 .burger-btn {
   display: none;
-  position: relative;
-  width: 40px; 
-  height: 40px;
-  background: transparent;
-  border: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background-color: #FFFFFF;
+  border: 1px solid #DCDCD6;
+  border-radius: 6px;
   cursor: pointer;
-  z-index: 102;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.burger-btn:active {
+  background-color: #F7F7F5;
 }
 
 .burger-line {
-  position: absolute;
-  left: 50%;
-  width: 24px;
-  height: 1px;
-  background-color: #050505;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: translateX(-50%);
-}
-
-.burger-line:first-child { top: 15px; }
-.burger-line:last-child { bottom: 15px; }
-
-.burger-btn.is-active .burger-line:first-child {
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.burger-btn.is-active .burger-line:last-child {
-  bottom: 50%;
-  transform: translate(-50%, 50%) rotate(-45deg);
-}
-
-.mobile-menu {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background-color: #ffffff;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 40px;
-  opacity: 0;
-  visibility: hidden;
-}
-
-.mobile-menu.is-open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.mobile-menu-content {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 60px;
-}
-
-.mobile-nav {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.mobile-link {
-  font-size: 18.4px;
-  font-weight: 500;
-  color: #050505;
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 2.76px;
-  padding: 24px 0; 
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08); 
-  display: block;
-  width: 100%;
-  text-align: left;
-  transition: color 0.3s ease;
-}
-
-.mobile-link:first-child {
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.mobile-link:hover {
-  color: #c5a059;
-}
-
-.mobile-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-}
-
-.mobile-contact {
-  font-size: 13.6px;
-  text-transform: uppercase;
-  letter-spacing: 1.36px;
-  color: #888888;
-}
-
-.mobile-phone {
-  font-size: 20px;
-  color: #c5a059;
-  text-decoration: none;
-  font-weight: 500;
+  width: 15px;
+  height: 1.5px;
+  background-color: #181818;
 }
 
 @media (max-width: 992px) {
   .desktop-nav,
-  .desktop-action { display: none; }
-  .burger-btn { display: block; }
-  
-  .header-section,
-  .header-section.is-scrolled,
-  .header-section.is-hidden {
-    position: fixed !important;
-    top: 0 !important;
-    transform: none !important; 
-    padding: 20px 0 !important;
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    transition: none !important;
+  .btn-header-cta {
+    display: none;
+  }
+
+  .burger-btn {
+    display: inline-flex;
   }
 }
 
-@media (max-width: 768px) {
-  .header-container, .mobile-menu { padding: 0 24px; }
+@media (max-width: 767px) {
+  .site-header {
+    height: 64px;
+  }
+
+  .header-container {
+    padding: 0 24px;
+  }
+
+  .brand-logo {
+    font-size: 13.5px;
+  }
+
+  .header-right {
+    gap: 14px;
+  }
+}
+</style>
+
+<style>
+/* Teleported right-side slide-over drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  background-color: rgba(24, 24, 24, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  width: min(82vw, 340px);
+  height: 100vh;
+  height: 100dvh;
+  padding: 20px 28px 32px;
+  background-color: #FFFFFF;
+  border-left: 1px solid #EAEAE6;
+  box-shadow: -16px 0 48px rgba(24, 24, 24, 0.12);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+}
+
+.drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: #FFFFFF;
+  color: #181818;
+  border: 1px solid #DCDCD6;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.drawer-close-btn:active {
+  background-color: #F4F4F1;
+  border-color: #181818;
+  transform: scale(0.95);
+}
+
+.drawer-nav {
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.drawer-nav-link {
+  display: block;
+  padding: 8px 0;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #181818;
+  transition: color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-nav-link:active {
+  color: #C2591C;
+  transform: translateX(4px);
+}
+
+.drawer-bottom {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.btn-drawer-cta {
+  width: 100%;
+  padding: 20px 24px;
+  background-color: #C2591C;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-drawer-cta:active {
+  background-color: #A94B15;
+  transform: scale(0.98);
+}
+
+/* Backdrop & right slide transitions */
+.backdrop-fade-enter-active,
+.backdrop-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.backdrop-fade-enter-from,
+.backdrop-fade-leave-to {
+  opacity: 0;
+}
+
+.drawer-slide-enter-active,
+.drawer-slide-leave-active {
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-slide-enter-from,
+.drawer-slide-leave-to {
+  transform: translateX(100%);
 }
 </style>

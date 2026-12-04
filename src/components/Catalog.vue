@@ -1,132 +1,91 @@
 <template>
-  <section id="portfolio" class="catalog-section">
-    
-    <!-- ==========================================================================
-         HEADER
-         ========================================================================== -->
-    <div class="catalog-container">
+  <section id="portfolio" class="projects-section">
+    <div class="container">
+      <!-- Section header -->
       <div class="section-header">
-        <span class="subtitle animate-on-scroll fade-up">Мануфактура меблів GEOMETRIYA</span>
-        <h2 class="title animate-on-scroll fade-up delay-100">
-          Рішення будь-якої <br/> складності
-        </h2>
+        <span class="kicker">{{ t.eyebrow }}</span>
+        <h2 class="section-title">{{ t.title }}</h2>
       </div>
-    </div>
 
-    <!-- ==========================================================================
-         PROJECTS LAYOUT (SCATTER EFFECT)
-         ========================================================================== -->
-    <div class="scatter-layout">
-      
-      <!-- ==========================================
-           PROJECT 01: KITCHENS (WHITE BG)
-           ========================================== -->
-      <div class="project-row bg-white">
-        <div class="catalog-container row-container">
-          <article class="scatter-card align-left animate-on-scroll fade-up">
-            <div class="card-image-wrapper slider-wrapper">
-              <img 
-                v-for="(img, index) in kitchenImages" 
-                :key="`kitchen-${index}`"
-                :src="img" 
-                alt="Кухні за індивідуальними розмірами" 
-                class="card-image slider-image" 
-                :class="{ 'is-active': currentKitchenIndex === index }"
-                loading="lazy" 
+      <!-- Desktop staggered project list -->
+      <div class="desktop-grid">
+        <div
+          v-for="(project, idx) in featuredProjects"
+          :key="project.id"
+          class="project-wrapper"
+        >
+          <div class="project-item" @click="handleVisualTap(idx)">
+            <div class="image-box">
+              <img
+                v-for="(img, imgIdx) in project.images"
+                :key="`${project.id}-${imgIdx}`"
+                :src="img"
+                :alt="project.title"
+                class="card-image"
+                :class="{ 'is-visible': project.activeImg === imgIdx }"
+                loading="lazy"
                 decoding="async"
               />
             </div>
-            <div class="card-content">
-              <h3 class="card-title">Кухні за індивідуальними розмірами</h3>
-              <p class="card-description">
-                Безкоштовне проектування та підбір конфігурації. Ми враховуємо важливе саме для Вас і додаємо своє бачення як рекомендації з точки зору досвіду та практичності.
-              </p>
-              <span class="card-meta">РЕАЛІЗАЦІЯ: 30 РОБОЧИХ ДНІВ • МОНТАЖ: 1-2 ДНІ</span>
-            </div>
-          </article>
-        </div>
-      </div>
 
-      <!-- ==========================================
-           PROJECT 02: WARDROBES (GRAY BG)
-           ========================================== -->
-      <div class="project-row bg-gray">
-        <div class="catalog-container row-container">
-          <article class="scatter-card align-right animate-on-scroll fade-up">
-            <div class="card-image-wrapper slider-wrapper">
-              <img 
-                v-for="(img, index) in wardrobeImages" 
-                :key="`wardrobe-${index}`"
-                :src="img" 
-                alt="Гардеробні системи" 
-                class="card-image slider-image" 
-                :class="{ 'is-active': currentWardrobeIndex === index }"
-                loading="lazy" 
-                decoding="async"
-              />
-            </div>
-            <div class="card-content">
-              <h3 class="card-title">Гардеробні та системи зберігання</h3>
-              <p class="card-description">
-                Розрахунок вартості в декількох варіаціях. Ми не пропонуємо лише супер-преміум — ми завжди знаходимо альтернативи, щоб зробити практично, на довгі роки та заощадити ваш бюджет.
-              </p>
-              <span class="card-meta">ЗАМІР, ДОСТАВКА ТА МОНТАЖ — АБСОЛЮТНО БЕЗКОШТОВНО</span>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <!-- ==========================================
-           PROJECT 03: FURNITURE (WHITE BG)
-           ========================================== -->
-      <div class="project-row bg-white">
-        <div class="catalog-container row-container">
-          <article class="scatter-card align-left animate-on-scroll fade-up">
-            <div class="card-image-wrapper slider-wrapper">
-              <img 
-                v-for="(img, index) in furnitureImages" 
-                :key="`furniture-${index}`"
-                :src="img" 
-                alt="Комплексні меблеві рішення, ЖК Паркові Озера" 
-                class="card-image slider-image" 
-                :class="{ 'is-active': currentFurnitureIndex === index }"
-                loading="lazy" 
-                decoding="async"
-              />
-            </div>
-            <div class="card-content">
-              <h3 class="card-title">Комплексні меблеві рішення, ЖК Паркові Озера</h3>
-              <p class="card-description">
-                Точне фабричне виробництво. Проект вирушає в роботу лише після технічного виміру. Попередня зборка виробів на фабриці зводить до мінімуму будь-які ризики та брак.
-              </p>
-              <span class="card-meta">НАМ ПОДОБАЮТЬСЯ ЯКІСНІ МЕБЛІ, І МИ ВМІЄМО ЇХ ВИГОТОВЛЯТИ</span>
-            </div>
-          </article>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ==========================================================================
-         FINAL CTA BLOCK (GRAY BG)
-         ========================================================================== -->
-    <div class="project-row bg-gray cta-row">
-      <div class="catalog-container">
-        <div class="catalog-cta">
-          <div class="cta-container">
-            <div class="btn-wrapper animate-on-scroll fade-up">
-              <button class="btn-cta" @click="openModal">
-                <span>Замовити консультацію</span>
-              </button>
+            <div class="project-info">
+              <h3 class="name">{{ project.title }}</h3>
+              <p class="task-desc">{{ project.desc }}</p>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Mobile & Tablet finger-swipe snap carousel -->
+      <div class="projects-carousel">
+        <div
+          ref="scrollContainer"
+          class="cards-wrapper gpu-scroll"
+          @scroll.passive="onCarouselScroll"
+          @scrollend="onCarouselScrollEnd"
+        >
+          <div
+            v-for="(project, index) in featuredProjects"
+            :key="'mobile-' + project.id"
+            class="card-wrapper"
+          >
+            <div
+              :class="[
+                'project-item',
+                { 'is-mobile-active': !isDesktop && index === activeMobileIndex }
+              ]"
+              @click="handleMobileCardTap(index)"
+            >
+              <div class="image-box">
+                <img
+                  v-for="(img, imgIdx) in project.images"
+                  :key="`m-${project.id}-${imgIdx}`"
+                  :src="img"
+                  :alt="project.title"
+                  class="card-image"
+                  :class="{ 'is-visible': project.activeImg === imgIdx }"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div class="project-info">
+                <h3 class="name">{{ project.title }}</h3>
+                <p class="task-desc">{{ project.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="all-cases-action">
+        <button type="button" class="btn-outline-cta" @click="openModal">
+          <span class="btn-outline-inner">{{ t.cta }}</span>
+        </button>
+      </div>
     </div>
 
-    <!-- ==========================================================================
-         MODAL TELEPORT
-         ========================================================================== -->
     <Teleport to="body">
       <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
     </Teleport>
@@ -134,379 +93,554 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
-import ContactModal from './ContactModal.vue'; 
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import ContactModal from "./ContactModal.vue";
 
-// State management
+import imgKitchen1 from "../assets/kitchen-1.jpg";
+import imgKitchen2 from "../assets/kitchen-2.jpg";
+import imgKitchen3 from "../assets/kitchen-3.jpg";
+
+import imgWardrobe1 from "../assets/гардероб-1.jpg";
+import imgWardrobe2 from "../assets/гардероб-2.jpg";
+
+import imgFurniture1 from "../assets/мебель-1.jpg";
+import imgFurniture2 from "../assets/мебель-2.jpg";
+import imgFurniture3 from "../assets/мебель-3.jpg";
+import imgFurniture4 from "../assets/мебель-4.jpg";
+
 const isModalOpen = ref(false);
+const scrollContainer = ref(null);
+const isDesktop = ref(true);
+const activeMobileIndex = ref(0);
+const photoIndices = ref([0, 0, 0]);
+
+let rafId = null;
+let scrollSettleTimer = null;
+let resizeTimer = null;
+let lastWidth = 0;
+
+const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
+const onLangChange = (e) => {
+  lang.value = e.detail;
+};
+
+const dictionary = {
+  ua: {
+    eyebrow: "Портфоліо",
+    title: "Реалізовані проєкти.",
+    cta: "Дізнатися ціну",
+    cases: [
+      {
+        id: "kitchen",
+        title: "Кухня на замовлення",
+        desc: "Шпон, фурнітура Blum та стільниця зі штучного каменю.",
+        images: [imgKitchen1, imgKitchen2, imgKitchen3],
+      },
+      {
+        id: "wardrobe",
+        title: "Гардеробна система",
+        desc: "Алюмінієвий профіль, скло Stopsol та інтегроване світло.",
+        images: [imgWardrobe1, imgWardrobe2],
+      },
+      {
+        id: "residence",
+        title: "Комплексне меблювання",
+        desc: "Кухня, вітальня та стінові панелі в єдиному стилі.",
+        images: [imgFurniture1, imgFurniture2, imgFurniture3, imgFurniture4],
+      },
+    ],
+  },
+  en: {
+    eyebrow: "Portfolio",
+    title: "Selected Projects.",
+    cta: "Find out the price",
+    cases: [
+      {
+        id: "kitchen",
+        title: "Bespoke Kitchen",
+        desc: "Natural veneer, Blum hardware, and solid stone worktop.",
+        images: [imgKitchen1, imgKitchen2, imgKitchen3],
+      },
+      {
+        id: "wardrobe",
+        title: "Walk-In Wardrobe",
+        desc: "Anodized aluminum profile, Stopsol glass, and warm LED.",
+        images: [imgWardrobe1, imgWardrobe2],
+      },
+      {
+        id: "residence",
+        title: "Full Residence",
+        desc: "Kitchen, living zone, and flush wall panels in one code.",
+        images: [imgFurniture1, imgFurniture2, imgFurniture3, imgFurniture4],
+      },
+    ],
+  },
+};
+
+const t = computed(() => dictionary[lang.value] || dictionary.ua);
+
+const featuredProjects = computed(() =>
+  t.value.cases.map((c, i) => ({
+    ...c,
+    activeImg: photoIndices.value[i] || 0,
+  }))
+);
+
+const handleVisualTap = (idx) => {
+  const len = featuredProjects.value[idx].images.length;
+  if (len <= 1) return;
+  const next = [...photoIndices.value];
+  next[idx] = (next[idx] + 1) % len;
+  photoIndices.value = next;
+};
+
+const handleMobileCardTap = (idx) => {
+  if (!isDesktop.value && activeMobileIndex.value !== idx) return;
+  handleVisualTap(idx);
+};
+
+const updateActiveCard = (useHysteresis = true) => {
+  if (isDesktop.value || !scrollContainer.value) return;
+
+  const container = scrollContainer.value;
+  const cards = container.children;
+  if (!cards || !cards.length) return;
+
+  const scrollLeft = container.scrollLeft;
+  const maxScroll = container.scrollWidth - container.clientWidth;
+
+  if (maxScroll > 0 && scrollLeft >= maxScroll - 4) {
+    activeMobileIndex.value = cards.length - 1;
+    return;
+  }
+
+  const baseOffset = cards[0].offsetLeft;
+  let closestIndex = 0;
+  let minDistance = Infinity;
+
+  for (let i = 0; i < cards.length; i++) {
+    const targetScroll = cards[i].offsetLeft - baseOffset;
+    const distance = Math.abs(scrollLeft - targetScroll);
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestIndex = i;
+    }
+  }
+
+  if (!useHysteresis) {
+    if (activeMobileIndex.value !== closestIndex) {
+      activeMobileIndex.value = closestIndex;
+    }
+    return;
+  }
+
+  if (closestIndex !== activeMobileIndex.value) {
+    const currentCard = cards[activeMobileIndex.value];
+    const currentTarget = currentCard ? currentCard.offsetLeft - baseOffset : 0;
+    const step = cards.length > 1
+      ? Math.max(1, cards[1].offsetLeft - baseOffset)
+      : Math.max(1, container.clientWidth * 0.76);
+
+    const progressFromCurrent = Math.abs(scrollLeft - currentTarget) / step;
+    if (progressFromCurrent > 0.62) {
+      activeMobileIndex.value = closestIndex;
+    }
+  }
+};
+
+const onCarouselScroll = () => {
+  if (isDesktop.value || !scrollContainer.value) return;
+
+  if (!rafId) {
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      updateActiveCard(true);
+    });
+  }
+
+  clearTimeout(scrollSettleTimer);
+  scrollSettleTimer = setTimeout(() => {
+    updateActiveCard(false);
+  }, 120);
+};
+
+const onCarouselScrollEnd = () => {
+  clearTimeout(scrollSettleTimer);
+  updateActiveCard(false);
+};
+
+const syncViewport = () => {
+  isDesktop.value = window.innerWidth >= 1024;
+};
+
+const handleResize = () => {
+  const currentWidth = window.innerWidth;
+  if (currentWidth === lastWidth) return;
+
+  lastWidth = currentWidth;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    isDesktop.value = currentWidth >= 1024;
+    if (!isDesktop.value) {
+      updateActiveCard(false);
+    }
+  }, 100);
+};
 
 const openModal = () => {
   isModalOpen.value = true;
 };
 
-// Image assets (Kitchens)
-import imgKitchen1 from '../assets/kitchen-1.jpg';
-import imgKitchen2 from '../assets/kitchen-2.jpg';
-import imgKitchen3 from '../assets/kitchen-3.jpg';
-
-// Image assets (Wardrobes)
-import imgWardrobe1 from '../assets/гардероб-1.jpg';
-import imgWardrobe2 from '../assets/гардероб-2.jpg';
-
-// Image assets (Furniture)
-import imgFurniture1 from '../assets/мебель-1.jpg';
-import imgFurniture2 from '../assets/мебель-2.jpg';
-import imgFurniture3 from '../assets/мебель-3.jpg';
-import imgFurniture4 from '../assets/мебель-4.jpg';
-
-const kitchenImages = [imgKitchen1, imgKitchen2, imgKitchen3];
-const wardrobeImages = [imgWardrobe1, imgWardrobe2];
-const furnitureImages = [imgFurniture1, imgFurniture2, imgFurniture3, imgFurniture4];
-
-// Slider state
-const currentKitchenIndex = ref(0);
-const currentWardrobeIndex = ref(0);
-const currentFurnitureIndex = ref(0);
-
-// Timer and Observer references
-let kitchenInterval = null;
-let wardrobeInterval = null;
-let furnitureInterval = null;
-let observer = null;
-
 onMounted(() => {
-  // Initialize asynchronous sliders to create a dynamic feel
-  kitchenInterval = setInterval(() => {
-    currentKitchenIndex.value = (currentKitchenIndex.value + 1) % kitchenImages.length;
-  }, 4000);
-
-  wardrobeInterval = setInterval(() => {
-    currentWardrobeIndex.value = (currentWardrobeIndex.value + 1) % wardrobeImages.length;
-  }, 4500);
-
-  furnitureInterval = setInterval(() => {
-    currentFurnitureIndex.value = (currentFurnitureIndex.value + 1) % furnitureImages.length;
-  }, 5000);
-
-  // Initialize Intersection Observer for scroll animations
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.15,
-    rootMargin: "0px 0px -50px 0px"
-  });
-
-  document.querySelectorAll('.animate-on-scroll').forEach((el) => {
-    observer.observe(el);
-  });
+  lastWidth = window.innerWidth;
+  syncViewport();
+  window.addEventListener("resize", handleResize, { passive: true });
+  window.addEventListener("geom-lang-change", onLangChange);
 });
 
-onUnmounted(() => {
-  // Clean up intervals and observers to prevent memory leaks
-  if (kitchenInterval) clearInterval(kitchenInterval);
-  if (wardrobeInterval) clearInterval(wardrobeInterval);
-  if (furnitureInterval) clearInterval(furnitureInterval);
-  if (observer) observer.disconnect();
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", handleResize);
+  window.removeEventListener("geom-lang-change", onLangChange);
+  if (rafId) cancelAnimationFrame(rafId);
+  clearTimeout(scrollSettleTimer);
+  clearTimeout(resizeTimer);
 });
 </script>
 
 <style scoped>
-/* ==========================================================================
-   BASE SECTION STYLES
-   ========================================================================== */
-.catalog-section {
-  width: 100%;
-  padding-top: 140px; 
-  background-color: #ffffff; 
-  color: #050505;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+.projects-section {
+  position: relative;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EAEAE6;
+  padding: 150px 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  isolation: isolate;
 }
 
-/* ==========================================================================
-   FULL-WIDTH BACKGROUND BLOCKS
-   ========================================================================== */
-.project-row {
-  width: 100%;
-  padding: 60px 0; 
-}
-
-.bg-white { background-color: #ffffff; }
-.bg-gray { background-color: #f8f8f8; }
-
-.cta-row {
-  padding: 80px 0 140px; 
-}
-
-.catalog-container {
+.container {
   max-width: 1400px;
-  width: 100%;
   margin: 0 auto;
   padding: 0 40px;
+  box-sizing: border-box;
 }
 
-.row-container {
-  display: flex;
-  flex-direction: column;
-}
-
-/* ==========================================================================
-   HEADER
-   ========================================================================== */
+/* Section header styles */
 .section-header {
-  margin-bottom: 40px; 
-  text-align: center;
-}
-
-.subtitle {
-  display: block;
-  margin-bottom: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2.8px;
-  color: #a0a0a0;
-}
-
-.title {
-  margin: 0;
-  font-size: 56px;
-  font-weight: 600;
-  line-height: 1.15; 
-  letter-spacing: -1.12px;
-  color: #795c46; 
-}
-
-/* ==========================================================================
-   CARDS LAYOUT (SCATTER EFFECT)
-   ========================================================================== */
-.scatter-layout {
-  position: relative;
+  margin-bottom: 40px;
   display: flex;
   flex-direction: column;
-}
-
-.scatter-card {
-  width: 75%;
-  background: rgba(250, 250, 250, 0.9); 
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 32px;
-  overflow: hidden;
-  backdrop-filter: blur(24px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03); 
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, box-shadow, opacity;
-  transform: translateZ(0);
-}
-
-.scatter-card:hover {
-  border-color: rgba(121, 92, 70, 0.3); 
-  transform: translateY(-8px);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.06);
-}
-
-.align-left { align-self: flex-start; }
-.align-right { align-self: flex-end; }
-
-/* ==========================================================================
-   CARD VISUALS (SLIDER)
-   ========================================================================== */
-.card-image-wrapper {
-  position: relative;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
   width: 100%;
-  height: 520px; 
-  background-color: #f4f4f4; 
-  overflow: hidden;
 }
 
-.slider-wrapper {
-  display: block; 
+.kicker {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #8E8E8A;
+  margin: 0;
+}
+
+.section-title {
+  margin: 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(28px, 4.5vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #181818;
+}
+
+/* Desktop staggered layout */
+.desktop-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: 60px;
+  margin-top: clamp(48px, 6vw, 88px);
+}
+
+.desktop-grid .project-wrapper {
+  width: 48%;
+  position: relative;
+}
+
+.desktop-grid .project-wrapper:nth-child(odd) {
+  align-self: flex-start;
+}
+
+.desktop-grid .project-wrapper:nth-child(even) {
+  align-self: flex-end;
+}
+
+.desktop-grid .project-wrapper:nth-child(n + 2) {
+  margin-top: -12%;
+}
+
+.desktop-grid .project-item {
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* Card preview */
+.image-box {
+  position: relative;
+  overflow: hidden;
+  background: #F2F2EF;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  border: 1px solid #EAEAE6;
+  transition: border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-image {
   position: absolute;
-  top: 0;
-  left: 0;
-  display: block; 
+  inset: 0;
   width: 100%;
-  height: 100%; 
-  object-fit: cover !important; 
-  object-position: center center !important; 
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.slider-image {
+  height: 100%;
+  object-fit: cover;
   opacity: 0;
-  transition: opacity 1.5s ease-in-out, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.4s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.slider-image.is-active {
+.card-image.is-visible {
   opacity: 1;
   z-index: 2;
 }
 
-.scatter-card:hover .card-image {
-  transform: scale(1.03); 
+@media (hover: hover) and (pointer: fine) {
+  .desktop-grid .project-wrapper:hover {
+    z-index: 2;
+  }
+
+  .project-item:hover .image-box {
+    border-color: #D4D4CE;
+    transform: translateY(-8px);
+  }
+
+  .project-item:hover .image-box .card-image.is-visible {
+    transform: scale(1.04);
+  }
 }
 
-/* ==========================================================================
-   CARD CONTENT
-   ========================================================================== */
-.card-content {
-  padding: 48px;
+/* Project text details */
+.project-info {
+  margin-top: 35px;
+  padding-left: 5px;
 }
 
-.card-title {
-  margin: 0 0 16px 0;
-  font-size: 32px;
-  font-weight: 500;
-  color: #050505; 
+.project-info .name {
+  margin: 0 0 12px 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(28px, 2.5vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: #181818;
 }
 
-.card-description {
-  max-width: 90%; 
-  margin: 0 0 32px 0;
-  font-size: 17.6px;
-  line-height: 1.6;
-  color: #4a4a4a; 
+.project-info .task-desc {
+  font-size: 15px;
+  line-height: 24px;
+  color: #666662;
+  margin: 0;
+  max-width: 90%;
 }
 
-.card-meta {
-  font-size: 13.6px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.36px;
-  color: #795c46; 
+/* Mobile carousel hidden on desktop */
+.projects-carousel {
+  display: none;
 }
 
-/* ==========================================================================
-   CALL TO ACTION (CTA)
-   ========================================================================== */
-.catalog-cta {
+/* Bottom CTA — static outer hitbox prevents edge-hover jitter */
+.all-cases-action {
   display: flex;
   justify-content: center;
-  align-items: center;
+  margin-top: 100px;
   width: 100%;
-  text-align: center;
 }
 
-.cta-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 800px;
-  padding: 0 40px;
-}
-
-.btn-wrapper {
+.btn-outline-cta {
   display: inline-flex;
-  margin-top: -4px;
-  padding-top: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn-cta {
+.btn-outline-inner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 56px; 
-  font-size: 12px; 
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: #ffffff;
-  background-color: #050505; 
-  border: none;
-  border-radius: 100px; 
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, background-color, box-shadow;
-  transform: translateZ(0);
+  padding: 24px 80px;
+  background-color: #FFFFFF;
+  color: #181818;
+  border: 1px solid #DCDCD6;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.btn-wrapper:hover .btn-cta {
-  background-color: #c5a059;
-  transform: translateY(-4px);
-  box-shadow: 0 15px 30px rgba(197, 160, 89, 0.2);
-}
-
-/* ==========================================================================
-   SCROLL REVEAL ANIMATIONS
-   ========================================================================== */
-.animate-on-scroll {
-  opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.fade-up { transform: translateY(40px); }
-
-.animate-on-scroll.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.delay-100 { transition-delay: 0.1s !important; }
-
-/* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
-@media (max-width: 1024px) {
-  .scatter-card {
-    width: 90%;
+@media (hover: hover) and (pointer: fine) {
+  .btn-outline-cta:hover .btn-outline-inner {
+    border-color: #181818;
+    background-color: #F7F7F5;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(24, 24, 24, 0.06);
   }
 }
 
-@media (max-width: 768px) {
-  .catalog-section { padding-top: 80px; }
-  .project-row { padding: 40px 0; }
-  .cta-row { padding: 40px 0 80px; }
-  .section-header { margin-bottom: 20px; }
-  
-  .title { 
-    font-size: 38px;
-    white-space: nowrap;
+.btn-outline-cta:active .btn-outline-inner {
+  transform: scale(0.98);
+}
+
+/* Laptop adjustments */
+@media (min-width: 1024px) and (max-width: 1366px) {
+  .desktop-grid .project-wrapper:nth-child(n + 2) {
+    margin-top: -10%;
   }
-  
-  .scatter-card {
+
+  .project-info {
+    margin-top: 30px;
+  }
+
+  .project-info .name {
+    font-size: 30px;
+  }
+}
+
+/* Tablet and mobile touch snap carousel */
+@media (max-width: 1023px) {
+  .desktop-grid {
+    display: none !important;
+  }
+
+  .projects-carousel {
+    display: block;
+    width: calc(100% + 80px);
+    margin-left: -40px;
+    margin-right: -40px;
+    padding-top: 10px;
+    margin-top: clamp(28px, 5vw, 44px);
+  }
+
+  .gpu-scroll {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    padding: 0 20px;
+    scroll-padding-left: 20px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .gpu-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .projects-carousel .card-wrapper {
+    flex: 0 0 76vw;
+    width: 76vw;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .projects-carousel .project-item {
+    display: block;
     width: 100%;
-    align-self: center !important; 
+    opacity: 0.4;
+    transform: scale(0.9) translateZ(0);
+    transform-origin: center top;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.35s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  .card-image-wrapper { height: 300px; }
-  .card-content { padding: 32px 24px; }
-  
-  .card-title { 
-    margin-bottom: 24px; 
-    font-size: 24px; 
+
+  .projects-carousel .project-item.is-mobile-active {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
   }
-  
-  .card-description {
-    display: none; 
+
+  .projects-carousel .image-box {
+    aspect-ratio: 16 / 11;
+    transform: translateZ(0);
+    transition: border-color 0.35s ease;
   }
-  
-  .btn-wrapper, .btn-cta {
-    width: 100%;
+
+  .projects-carousel .image-box .card-image {
+    transition: opacity 0.3s ease;
   }
-  
-  .btn-cta {
-    padding: 20px 0; 
+
+  .all-cases-action {
+    margin-top: 50px;
   }
 }
 
-@media (max-width: 480px) {
-  .title {
-    font-size: 30px; 
-    white-space: nowrap; 
+/* Phone adjustments */
+@media (max-width: 767px) {
+  .projects-section {
+    padding: 80px 0 !important;
   }
-  
-  .btn-cta {
-    font-size: 11px; 
-    white-space: nowrap;
+
+  .container {
+    padding: 0 14px;
+  }
+
+  .projects-carousel {
+    width: calc(100% + 28px);
+    margin-left: -14px;
+    margin-right: -14px;
+  }
+
+  .section-header {
+    margin-bottom: 32px;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: clamp(26px, 7.2vw, 38px);
+  }
+
+  .project-info {
+    margin-top: 20px;
+  }
+
+  .project-info .name {
+    font-size: 24px;
+  }
+
+  .project-info .task-desc {
+    font-size: 13.5px;
+    line-height: 1.45;
+    max-width: 100%;
+  }
+
+  .btn-outline-cta {
+    width: 100%;
+  }
+
+  .btn-outline-inner {
+    width: 100%;
+    padding: 20px 24px;
+    font-size: 14px;
   }
 }
 </style>

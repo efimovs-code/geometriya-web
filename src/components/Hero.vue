@@ -1,70 +1,21 @@
 <template>
-  <!-- Привязываем динамическую высоту в px через JS -->
-  <section class="hero-section" :style="{ minHeight: heroHeight }">
+  <section id="top" class="hero-section">
     <div class="hero-container">
-      
-      <!-- ==========================================================================
-           CONTENT BLOCK
-           ========================================================================== -->
-      <div class="hero-content">
-        <!-- Headline -->
-        <h1 class="hero-title animate-title">
-          Створюємо нові<br/>концепції
-        </h1>
-        
-        <!-- Subtitle / Description -->
-        <p class="hero-description animate-desc">
-          Наша мета — наповнити кожен простір справжнім затишком,<br />
-          поєднавши бездоганну естетику та абсолютний комфорт.
+      <div class="hero-center">
+        <h1 class="hero-title animate-in">{{ t.title }}</h1>
+
+        <p class="hero-description animate-in delay-1">
+          {{ t.description }}
         </p>
-        
-        <!-- Call to Action Buttons -->
-        <div class="hero-actions animate-actions">
-          <div class="btn-wrapper">
-            <a 
-              href="#portfolio" 
-              class="btn btn-dark"
-              @click="handleScrollTo($event, '#portfolio')"
-            >
-              Переглянути колекцію
-            </a>
-          </div>
-          
-          <div class="btn-wrapper">
-            <button class="btn btn-outline" @click="openModal">Обговорити проєкт</button>
-          </div>
+
+        <div class="hero-action animate-in delay-2">
+          <button type="button" class="btn-hero-cta" @click="openModal">
+            <span class="btn-hero-inner">{{ t.cta }}</span>
+          </button>
         </div>
       </div>
-
-      <!-- ==========================================================================
-           3D GEOMETRY VISUAL
-           ========================================================================== -->
-      <div class="hero-visual animate-visual">
-        <div class="geometry-wrapper">
-          <div class="cube outer-cube">
-            <div class="face front"></div>
-            <div class="face back"></div>
-            <div class="face right"></div>
-            <div class="face left"></div>
-            <div class="face top"></div>
-            <div class="face bottom"></div>
-          </div>
-          <div class="cube inner-cube">
-            <div class="face front"></div>
-            <div class="face back"></div>
-            <div class="face right"></div>
-            <div class="face left"></div>
-            <div class="face top"></div>
-            <div class="face bottom"></div>
-          </div>
-        </div>
-      </div>
-
     </div>
 
-    <!-- ==========================================================================
-         MODAL TELEPORT
-         ========================================================================== -->
     <Teleport to="body">
       <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
     </Teleport>
@@ -72,356 +23,208 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, inject } from 'vue';
-import ContactModal from './ContactModal.vue';
+import { ref, computed, onMounted, onUnmounted } from "vue";
+import ContactModal from "./ContactModal.vue";
 
 const isModalOpen = ref(false);
 
-const lenis = inject('lenis');
+const lang = ref(
+  typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
+);
+
+const onLangChange = (e) => {
+  if (e.detail) {
+    lang.value = e.detail;
+  }
+};
+
+const dictionary = {
+  ua: {
+    title: "Кухні та меблі на замовлення.",
+    description: "Ваш прямий виробник у Києві",
+    cta: "Розрахувати вартість",
+  },
+  en: {
+    title: "Bespoke kitchens & furniture.",
+    description: "Your direct manufacturer in Kyiv",
+    cta: "Get an estimate",
+  },
+};
+
+const t = computed(() => dictionary[lang.value] || dictionary.ua);
 
 const openModal = () => {
   isModalOpen.value = true;
 };
 
-// ==========================================================================
-// SMOOTH SCROLL LOGIC
-// ==========================================================================
-const handleScrollTo = (e, target) => {
-  e.preventDefault(); 
-
-  const isMobile = window.innerWidth <= 992;
-
-  if (lenis && lenis.value) {
-    lenis.value.scrollTo(target, {
-      offset: -100, 
-      // Extreme duration: 12 seconds on mobile for absolute zero-gravity float
-      duration: isMobile ? 12.0 : 4.0, 
-      // Power 10 curve (Decic Out) for the longest possible deceleration tail
-      easing: (t) => 1 - Math.pow(1 - t, 10) 
-    });
-  } else {
-    document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
-  }
-};
-
-// ==========================================================================
-// FULLSCREEN HEIGHT LOGIC
-// ==========================================================================
-const heroHeight = ref('100vh'); 
-let lastWidth = 0;
-let resizeTimeout = null;
-
-const calculateHeight = () => {
-  if (resizeTimeout) {
-    clearTimeout(resizeTimeout);
-  }
-
-  // Prevents Layout Thrashing on mobile scroll
-  resizeTimeout = setTimeout(() => {
-    const currentWidth = window.innerWidth;
-    const isMobile = currentWidth <= 992;
-    
-    if (isMobile && currentWidth === lastWidth) {
-      return; 
-    }
-    
-    heroHeight.value = `${window.innerHeight}px`;
-    lastWidth = currentWidth;
-  }, 150);
-};
-
 onMounted(() => {
-  heroHeight.value = `${window.innerHeight}px`;
-  lastWidth = window.innerWidth;
-  
-  window.addEventListener('resize', calculateHeight);
+  window.addEventListener("geom-lang-change", onLangChange);
 });
 
 onUnmounted(() => {
-  if (resizeTimeout) clearTimeout(resizeTimeout);
-  window.removeEventListener('resize', calculateHeight);
+  window.removeEventListener("geom-lang-change", onLangChange);
 });
 </script>
 
 <style scoped>
-/* ==========================================================================
-   LAYOUT & TYPOGRAPHY FUNDAMENTALS
-   ========================================================================== */
 .hero-section {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
-  /* Высота теперь полностью управляется через JS :style="{ minHeight: heroHeight }" */
-  background-color: #e6e6e6;
-  overflow: hidden;
-  z-index: 10;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 76px;
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EAEAE6;
+  color: #181818;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
 }
 
 .hero-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 60px;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 0 40px;
-}
-
-/* ==========================================================================
-   CONTENT TYPOGRAPHY
-   ========================================================================== */
-.hero-content {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  max-width: 650px;
+  align-items: center;
+  justify-content: center;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 36px;
+  box-sizing: border-box;
+}
+
+.hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
 .hero-title {
-  margin: 0 0 24px 0;
-  font-size: 88px;
-  font-weight: 600;
-  color: #795c46;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  white-space: nowrap; 
+  margin: 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(34px, 4.6vw, 66px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #181818;
+}
+
+@media (min-width: 769px) {
+  .hero-title {
+    white-space: nowrap;
+  }
 }
 
 .hero-description {
-  margin: 0 0 48px 0;
-  font-size: 20px;
-  color: #4a4a4a;
-  line-height: 1.7;
+  margin: 22px 0 0 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #555555;
 }
 
-/* ==========================================================================
-   INTERACTIVE ELEMENTS (PILL BUTTONS)
-   ========================================================================== */
-.hero-actions {
+.hero-action {
+  margin-top: 36px;
   display: flex;
-  gap: 20px;
-}
-
-.btn-wrapper {
-  display: inline-flex;
-  padding-top: 4px;
-  margin-top: -4px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  padding: 20px 40px;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  white-space: nowrap; 
-  border-radius: 100px;
+}
+
+/* Static outer hitbox prevents edge-hover jitter */
+.btn-hero-cta {
+  display: inline-flex;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
   cursor: pointer;
-  text-decoration: none;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, background-color, box-shadow, border-color;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn-dark {
-  background-color: #050505;
-  color: #ffffff;
-  border: 1px solid #050505;
-}
-
-.btn-wrapper:hover .btn-dark {
-  background-color: #c5a059;
-  border-color: #c5a059;
-  transform: translateY(-4px);
-  box-shadow: 0 15px 30px rgba(197, 160, 89, 0.2);
-}
-
-.btn-outline {
-  background-color: transparent;
-  color: #050505;
-  border: 1px solid rgba(5, 5, 5, 0.3);
-}
-
-.btn-wrapper:hover .btn-outline {
-  border-color: #050505;
-  transform: translateY(-4px);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
-}
-
-/* ==========================================================================
-   3D GEOMETRY VISUALS
-   ========================================================================== */
-.hero-visual {
-  flex: 1;
-  display: flex;
-  justify-content: center;
+.btn-hero-inner {
+  display: inline-flex;
   align-items: center;
-  position: relative;
-  height: 500px;
+  justify-content: center;
+  padding: 18px 40px;
+  background-color: #C2591C;
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.geometry-wrapper {
-  position: relative;
-  width: 400px;
-  height: 400px;
-  perspective: 1200px;
-  filter: drop-shadow(0 40px 50px rgba(121, 92, 70, 0.15));
+@media (hover: hover) and (pointer: fine) {
+  .btn-hero-cta:hover .btn-hero-inner {
+    background-color: #A94B15;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(194, 89, 28, 0.22);
+  }
 }
 
-.cube {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform-style: preserve-3d;
+.btn-hero-cta:active .btn-hero-inner {
+  transform: scale(0.98);
 }
 
-.outer-cube {
-  width: 280px;
-  height: 280px;
-  margin-top: -140px;
-  margin-left: -140px;
-  animation: spinOuter 25s infinite linear;
-}
-
-.inner-cube {
-  width: 140px;
-  height: 140px;
-  margin-top: -70px;
-  margin-left: -70px;
-  animation: spinInner 15s infinite linear reverse;
-}
-
-.face {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backdrop-filter: blur(3px);
-  transition: all 0.3s ease;
-}
-
-/* Outer Cube Faces */
-.outer-cube .face {
-  border: 1px solid rgba(121, 92, 70, 0.4);
-  background: rgba(121, 92, 70, 0.03);
-}
-.outer-cube .front  { transform: rotateY(0deg) translateZ(140px); }
-.outer-cube .back   { transform: rotateY(180deg) translateZ(140px); }
-.outer-cube .right  { transform: rotateY(90deg) translateZ(140px); }
-.outer-cube .left   { transform: rotateY(-90deg) translateZ(140px); }
-.outer-cube .top    { transform: rotateX(90deg) translateZ(140px); }
-.outer-cube .bottom { transform: rotateX(-90deg) translateZ(140px); }
-
-/* Inner Cube Faces */
-.inner-cube .face {
-  border: 2px solid rgba(5, 5, 5, 0.8);
-  background: rgba(5, 5, 5, 0.05);
-}
-.inner-cube .front  { transform: rotateY(0deg) translateZ(70px); }
-.inner-cube .back   { transform: rotateY(180deg) translateZ(70px); }
-.inner-cube .right  { transform: rotateY(90deg) translateZ(70px); }
-.inner-cube .left   { transform: rotateY(-90deg) translateZ(70px); }
-.inner-cube .top    { transform: rotateX(90deg) translateZ(70px); }
-.inner-cube .bottom { transform: rotateX(-90deg) translateZ(70px); }
-
-/* ==========================================================================
-   KEYFRAMES & ENTRY ANIMATIONS
-   ========================================================================== */
-@keyframes spinOuter {
-  0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-  100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
-}
-
-@keyframes spinInner {
-  0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-  100% { transform: rotateX(360deg) rotateY(-360deg) rotateZ(360deg); }
-}
-
-@keyframes fadeUp {
-  0% { opacity: 0; transform: translateY(40px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleFadeIn {
-  0% { opacity: 0; transform: scale(0.8) translateZ(-100px); }
-  100% { opacity: 1; transform: scale(1) translateZ(0); }
-}
-
-/* Staggered Entry Sequence */
-.animate-title, .animate-desc, .animate-actions, .animate-visual {
+.animate-in {
   opacity: 0;
-  will-change: transform, opacity;
+  transform: translateY(14px);
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.animate-title   { animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.1s; }
-.animate-desc    { animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.3s; }
-.animate-actions { animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s; }
-.animate-visual  { animation: scaleFadeIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.6s; }
 
-/* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
-@media (max-width: 992px) {
+.delay-1 {
+  animation-delay: 0.1s;
+}
+
+.delay-2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes heroFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding-top: 64px;
+  }
+
   .hero-container {
-    justify-content: center;
-    text-align: center;
     padding: 0 24px;
   }
-  
-  .hero-content {
-    align-items: center;
-    max-width: 100%;
-    margin-top: 80px; /* <--- ИЗМЕНЕНИЕ ЗДЕСЬ: Отступ компенсирует высоту шапки */
-  }
-  
+
   .hero-title {
-    font-size: 56px;
+    font-size: clamp(34px, 9.2vw, 46px);
+    line-height: 1.1;
   }
-  
+
   .hero-description {
-    max-width: 500px;
-    margin-bottom: 40px;
+    margin-top: 16px;
+    font-size: 15px;
   }
 
-  /* Hide <br> tags on mobile for natural text flow */
-  .hero-description br {
-    display: none;
-  }
-
-  .hero-visual {
-    display: none;
-  }
-}
-
-@media (max-width: 576px) {
-  .hero-container {
-    padding: 0 20px;
-  }
-
-  .hero-title {
-    font-size: 38px; 
-  }
-  
-  .hero-actions {
-    flex-direction: column;
+  .hero-action {
     width: 100%;
-    gap: 16px;
+    margin-top: 28px;
   }
 
-  .btn-wrapper, .btn {
+  .btn-hero-cta,
+  .btn-hero-inner {
     width: 100%;
-  }
-
-  .btn {
-    padding: 18px 16px;
-    font-size: 11.5px;
   }
 }
 </style>

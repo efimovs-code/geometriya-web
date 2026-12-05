@@ -1,10 +1,8 @@
 <template>
   <section
     id="top"
-    ref="heroSection"
     class="hero-section"
-    :class="{ 'is-paused': !isVisible, 'is-ready': isReady }"
-    :style="{ '--hero-h': heroHeight }"
+    :class="{ 'is-ready': isReady }"
   >
     <div class="hero-container">
       <!-- Top & center focal block -->
@@ -52,16 +50,9 @@ import ContactModal from "./ContactModal.vue";
 import heroShelvingImg from "../assets/hero-shelving.jpg";
 
 const isModalOpen = ref(false);
-const heroSection = ref(null);
 const titleRef = ref(null);
-const isVisible = ref(true);
 const isReady = ref(false);
 
-const heroHeight = ref(
-  typeof window !== "undefined" ? `${window.innerHeight}px` : "100vh"
-);
-
-let visibilityObserver = null;
 let lastWidth = 0;
 let outerRafId = null;
 let innerRafId = null;
@@ -115,18 +106,8 @@ const fitTitle = async () => {
 
 const handleResize = () => {
   const currentWidth = window.innerWidth;
-
-  if (currentWidth >= 1024) {
-    lastWidth = currentWidth;
-    heroHeight.value = `${window.innerHeight}px`;
-    fitTitle();
-    return;
-  }
-
   if (currentWidth === lastWidth) return;
-
   lastWidth = currentWidth;
-  heroHeight.value = `${window.innerHeight}px`;
   fitTitle();
 };
 
@@ -134,7 +115,6 @@ watch(lang, fitTitle);
 
 onMounted(async () => {
   lastWidth = window.innerWidth;
-  heroHeight.value = `${window.innerHeight}px`;
 
   if (document.fonts && document.fonts.ready) {
     await Promise.race([
@@ -153,17 +133,6 @@ onMounted(async () => {
 
   window.addEventListener("geom-lang-change", onLangChange);
   window.addEventListener("resize", handleResize, { passive: true });
-
-  visibilityObserver = new IntersectionObserver(
-    (entries) => {
-      isVisible.value = entries[0].isIntersecting;
-    },
-    { rootMargin: "0px 0px -100px 0px", threshold: 0 }
-  );
-
-  if (heroSection.value) {
-    visibilityObserver.observe(heroSection.value);
-  }
 });
 
 onBeforeUnmount(() => {
@@ -171,48 +140,40 @@ onBeforeUnmount(() => {
   window.removeEventListener("resize", handleResize);
   if (outerRafId) cancelAnimationFrame(outerRafId);
   if (innerRafId) cancelAnimationFrame(innerRafId);
-  if (visibilityObserver) {
-    visibilityObserver.disconnect();
-    visibilityObserver = null;
-  }
 });
 </script>
 
 <style scoped>
-/* KEYFRAME ANIMATIONS */
 @keyframes shelvingLevitate {
-  0% {
-    transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.2deg) translate3d(0, 0, 0) scale(1);
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: perspective(1200px) rotateX(-1deg) rotateY(1.2deg) translate3d(0, -9px, 10px) scale(1.014);
-  }
-  100% {
-    transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.2deg) translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, -7px, 0);
   }
 }
 
 @keyframes shelvingAuraPulse {
   0% {
     opacity: 0.55;
-    transform: translate(-50%, -50%) scale(0.94);
+    transform: translate3d(-50%, -50%, 0) scale(0.95);
   }
   100% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1.06);
+    opacity: 0.9;
+    transform: translate3d(-50%, -50%, 0) scale(1.05);
   }
 }
 
 @keyframes shelvingLightSweep {
   0% {
-    transform: translateX(-140%) skewX(-22deg);
+    transform: translate3d(-160%, 0, 0) skewX(-22deg);
     opacity: 0;
   }
   22% {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   55%, 100% {
-    transform: translateX(260%) skewX(-22deg);
+    transform: translate3d(280%, 0, 0) skewX(-22deg);
     opacity: 0;
   }
 }
@@ -220,13 +181,10 @@ onBeforeUnmount(() => {
 /* SYNCHRONIZED ENTRANCE */
 .hero-reveal-item {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  will-change: opacity, transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-section.is-ready .hero-reveal-item {
@@ -246,7 +204,9 @@ onBeforeUnmount(() => {
 .hero-section {
   position: relative;
   width: 100%;
-  min-height: var(--hero-h, 100vh);
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100lvh;
   padding-top: 76px;
   display: flex;
   flex-direction: column;
@@ -259,33 +219,26 @@ onBeforeUnmount(() => {
   overflow-x: clip;
 }
 
-.hero-section.is-paused .showcase-float,
-.hero-section.is-paused .showcase-aura,
-.hero-section.is-paused .showcase-sheen {
-  animation-play-state: paused !important;
-}
-
 .hero-container {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
-  padding: 48px 40px 24px;
+  padding: 56px 40px 28px;
   box-sizing: border-box;
 }
 
-/* Сдвиг исключительно текстового блока через position: relative + top без влияния на поток и картинку */
+/* Визуальный сдвиг только блока с заголовком, подзаголовком и кнопкой без влияния на поток и картинку */
 .hero-center {
   position: relative;
-  top: 32px;
+  top: 38px;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -295,7 +248,7 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 44px 0 0;
+  padding-top: 48px;
   z-index: 10;
 }
 
@@ -369,7 +322,7 @@ onBeforeUnmount(() => {
   transform: scale(0.98);
 }
 
-/* FLOATING FURNITURE SHOWCASE (DESKTOP + MOBILE) */
+/* FLOATING FURNITURE SHOWCASE */
 .hero-showcase-stage {
   position: relative;
   width: 100%;
@@ -386,7 +339,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 52%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   width: 68%;
   height: 68%;
   border-radius: 50%;
@@ -407,9 +360,21 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  will-change: transform;
-  animation: shelvingLevitate 7.8s ease-in-out infinite;
+  animation: shelvingLevitate 7s ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
 }
 
 .showcase-render {
@@ -420,14 +385,20 @@ onBeforeUnmount(() => {
   display: block;
   user-select: none;
   -webkit-user-drag: none;
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 76%,
+    transparent 98%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 76%,
+    transparent 98%
+  );
 }
 
 .showcase-sheen {
@@ -437,7 +408,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.32) 50%,
     transparent 100%
   );
   mix-blend-mode: soft-light;
@@ -448,12 +419,12 @@ onBeforeUnmount(() => {
 /* TABLET (768PX - 1023PX) */
 @media (min-width: 768px) and (max-width: 1023px) {
   .hero-container {
-    padding: 36px 28px 24px;
+    padding: 40px 28px 28px;
   }
 
   .hero-center {
-    top: 22px;
-    padding: 28px 0 0;
+    top: 26px;
+    padding-top: 32px;
   }
 
   .hero-showcase-stage {
@@ -469,19 +440,18 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .hero-section {
     padding-top: 64px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .hero-container {
-    gap: 12px;
-    padding: 24px 20px 20px;
+    gap: 20px;
+    padding: 28px 20px calc(36px + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-center {
-    top: 14px;
+    top: 18px;
     flex: 1 1 auto;
     justify-content: center;
-    padding: 28px 0 0;
+    padding-top: 24px;
   }
 
   .hero-title {
@@ -496,7 +466,7 @@ onBeforeUnmount(() => {
 
   .hero-action {
     width: 100%;
-    margin-top: 22px;
+    margin-top: 24px;
   }
 
   .btn-hero-cta,
@@ -519,23 +489,45 @@ onBeforeUnmount(() => {
 
   .showcase-float {
     max-width: 500px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
   }
 
   .showcase-render {
-    max-height: 265px;
-    -webkit-mask-image:
-      linear-gradient(to bottom, transparent 0%, #000 16%, #000 85%, transparent 100%),
-      linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    mask-image:
-      linear-gradient(to bottom, transparent 0%, #000 16%, #000 85%, transparent 100%),
-      linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    max-height: 280px;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 12%,
+      #000 76%,
+      transparent 98%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 12%,
+      #000 76%,
+      transparent 98%
+    );
   }
 }
 
 /* COMPACT PHONES (<= 380PX) */
 @media (max-width: 380px) {
   .showcase-render {
-    max-height: 225px;
+    max-height: 235px;
   }
 }
 </style>

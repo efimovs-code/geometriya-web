@@ -24,16 +24,20 @@
       <div class="hero-showcase-stage hero-reveal-item reveal-step-2" aria-hidden="true">
         <div class="showcase-aura"></div>
 
-        <div class="showcase-float">
-          <img
-            :src="heroShelvingImg"
-            alt=""
-            class="showcase-render"
-            loading="eager"
-            fetchpriority="high"
-            decoding="sync"
-          />
-          <div class="showcase-sheen"></div>
+        <div class="showcase-mask-x">
+          <div class="showcase-mask-y">
+            <div class="showcase-float">
+              <img
+                :src="heroShelvingImg"
+                alt=""
+                class="showcase-render"
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+              />
+              <div class="showcase-sheen"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -149,18 +153,7 @@ onBeforeUnmount(() => {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -7px, 0);
-  }
-}
-
-@keyframes shelvingAuraPulse {
-  0% {
-    opacity: 0.55;
-    transform: translate3d(-50%, -50%, 0) scale(0.95);
-  }
-  100% {
-    opacity: 0.9;
-    transform: translate3d(-50%, -50%, 0) scale(1.05);
+    transform: translate3d(0, -6px, 0);
   }
 }
 
@@ -170,7 +163,7 @@ onBeforeUnmount(() => {
     opacity: 0;
   }
   22% {
-    opacity: 0.4;
+    opacity: 0.28;
   }
   55%, 100% {
     transform: translate3d(280%, 0, 0) skewX(-22deg);
@@ -181,10 +174,12 @@ onBeforeUnmount(() => {
 /* SYNCHRONIZED ENTRANCE */
 .hero-reveal-item {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 14px, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-section.is-ready .hero-reveal-item {
@@ -200,13 +195,12 @@ onBeforeUnmount(() => {
   transition-delay: 0.14s;
 }
 
-/* HERO SECTION LAYOUT */
+/* HERO SECTION LAYOUT — locked to 100svh so Telegram toolbar collapse never jumps */
 .hero-section {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  min-height: 100dvh;
-  min-height: 100lvh;
+  min-height: 100svh;
   padding-top: 76px;
   display: flex;
   flex-direction: column;
@@ -227,18 +221,16 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
-  padding: 56px 40px 28px;
+  padding: 40px 40px 24px;
   box-sizing: border-box;
 }
 
-/* Визуальный сдвиг только блока с заголовком, подзаголовком и кнопкой без влияния на поток и картинку */
 .hero-center {
   position: relative;
-  top: 38px;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -248,7 +240,7 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding-top: 48px;
+  padding-top: clamp(20px, 4svh, 48px);
   z-index: 10;
 }
 
@@ -345,22 +337,18 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(194, 89, 28, 0.12) 0%,
-    rgba(214, 188, 148, 0.14) 45%,
+    rgba(194, 89, 28, 0.11) 0%,
+    rgba(214, 188, 148, 0.13) 45%,
     transparent 74%
   );
-  animation: shelvingAuraPulse 4.8s ease-in-out infinite alternate;
   z-index: 0;
 }
 
-.showcase-float {
+/* Static mask wrappers prevent iOS WKWebView mask re-rasterization during GPU animation */
+.showcase-mask-x {
   position: relative;
   z-index: 2;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: shelvingLevitate 7s ease-in-out infinite;
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -375,30 +363,49 @@ onBeforeUnmount(() => {
     #000 90%,
     transparent 100%
   );
+}
+
+.showcase-mask-y {
+  width: 100%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 76%,
+    transparent 98%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 76%,
+    transparent 98%
+  );
+}
+
+.showcase-float {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  animation: shelvingLevitate 7s ease-in-out infinite;
 }
 
 .showcase-render {
   width: 100%;
   height: auto;
-  max-height: clamp(275px, 41vh, 430px);
+  max-height: clamp(260px, 39svh, 420px);
   object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 76%,
-    transparent 98%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 76%,
-    transparent 98%
-  );
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .showcase-sheen {
@@ -408,23 +415,22 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0.24) 50%,
     transparent 100%
   );
-  mix-blend-mode: soft-light;
   pointer-events: none;
+  will-change: transform, opacity;
   animation: shelvingLightSweep 7s ease-in-out infinite;
 }
 
 /* TABLET (768PX - 1023PX) */
 @media (min-width: 768px) and (max-width: 1023px) {
   .hero-container {
-    padding: 40px 28px 28px;
+    padding: 32px 28px 24px;
   }
 
   .hero-center {
-    top: 26px;
-    padding-top: 32px;
+    padding-top: 24px;
   }
 
   .hero-showcase-stage {
@@ -432,7 +438,7 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: clamp(245px, 36vh, 355px);
+    max-height: clamp(240px, 35svh, 350px);
   }
 }
 
@@ -440,18 +446,18 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .hero-section {
     padding-top: 64px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .hero-container {
-    gap: 20px;
-    padding: 28px 20px calc(36px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+    padding: 20px 20px 24px;
   }
 
   .hero-center {
-    top: 18px;
     flex: 1 1 auto;
     justify-content: center;
-    padding-top: 24px;
+    padding-top: 16px;
   }
 
   .hero-title {
@@ -487,8 +493,9 @@ onBeforeUnmount(() => {
     height: 200px;
   }
 
-  .showcase-float {
+  .showcase-mask-x {
     max-width: 500px;
+    margin: 0 auto;
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
@@ -505,14 +512,13 @@ onBeforeUnmount(() => {
     );
   }
 
-  .showcase-render {
-    max-height: 280px;
+  .showcase-mask-y {
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
       #000 12%,
       #000 76%,
-      transparent 98%
+      transparent 97%
     );
     mask-image: linear-gradient(
       to bottom,
@@ -522,12 +528,16 @@ onBeforeUnmount(() => {
       transparent 97%
     );
   }
+
+  .showcase-render {
+    max-height: clamp(210px, 31svh, 275px);
+  }
 }
 
 /* COMPACT PHONES (<= 380PX) */
 @media (max-width: 380px) {
   .showcase-render {
-    max-height: 235px;
+    max-height: 225px;
   }
 }
 </style>

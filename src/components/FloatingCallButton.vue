@@ -79,13 +79,11 @@ const handleScroll = () => {
 onMounted(() => {
   updateVisibility();
   window.addEventListener("scroll", handleScroll, { passive: true });
-  window.addEventListener("resize", handleScroll, { passive: true });
   window.addEventListener("geom-lang-change", onLangChange);
 });
 
 onUnmounted(() => {
   window.removeEventListener("scroll", handleScroll);
-  window.removeEventListener("resize", handleScroll);
   window.removeEventListener("geom-lang-change", onLangChange);
   if (rafId) cancelAnimationFrame(rafId);
 });
@@ -184,11 +182,12 @@ onUnmounted(() => {
   transform: translate3d(0, 0, 0) scale(0.96);
 }
 
-/* Compact circular button on mobile */
+/* Compact circular button anchored via svh so Telegram bottom bar never makes it jump */
 @media (max-width: 767px) {
   .floating-call-btn {
     right: calc(20px + env(safe-area-inset-right, 0px));
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    top: calc(100svh - 74px);
+    bottom: auto;
   }
 
   .floating-call-inner {

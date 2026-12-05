@@ -144,6 +144,7 @@ const isScrolled = ref(false);
 
 let savedScrollY = 0;
 let isMenuScrollLocked = false;
+let scrollRafId = null;
 
 const lang = ref(
   typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
@@ -295,8 +296,20 @@ const handleMobileCta = () => {
   }, 60);
 };
 
+const updateScrolledState = () => {
+  if (isMenuScrollLocked) return;
+  const nextScrolled = window.scrollY > 12;
+  if (isScrolled.value !== nextScrolled) {
+    isScrolled.value = nextScrolled;
+  }
+};
+
 const handleScroll = () => {
-  isScrolled.value = window.scrollY > 12;
+  if (scrollRafId) return;
+  scrollRafId = requestAnimationFrame(() => {
+    scrollRafId = null;
+    updateScrolledState();
+  });
 };
 
 const handleResize = () => {
@@ -312,7 +325,7 @@ const handleKeydown = (e) => {
 };
 
 onMounted(() => {
-  handleScroll();
+  updateScrolledState();
   window.addEventListener("scroll", handleScroll, { passive: true });
   window.addEventListener("resize", handleResize, { passive: true });
   window.addEventListener("keydown", handleKeydown);
@@ -324,6 +337,7 @@ onUnmounted(() => {
   window.removeEventListener("resize", handleResize);
   window.removeEventListener("keydown", handleKeydown);
   window.removeEventListener("geom-lang-change", onExternalLangChange);
+  if (scrollRafId) cancelAnimationFrame(scrollRafId);
   unlockMenuScroll(false);
 });
 </script>

@@ -2,35 +2,117 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
-    <link rel="apple-touch-icon" href="/og-image.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
 
-    <title>GEOMETRIYA</title>
-
-    <!-- SEO & OPEN GRAPH -->
-    <meta name="description" content="Виготовлення сучасних меблів на замовлення." />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="GEOMETRIYA" />
-    <meta property="og:url" content="https://geometriya-web-kappa.vercel.app/" />
-    <meta property="og:title" content="GEOMETRIYA" />
-    <meta property="og:description" content="Виготовлення сучасних меблів на замовлення." />
-    <meta property="og:image" content="https://geometriya-web-kappa.vercel.app/og-image.jpg" />
-
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:url" content="https://geometriya-web-kappa.vercel.app/" />
-    <meta name="twitter:title" content="GEOMETRIYA" />
-    <meta name="twitter:description" content="Виготовлення сучасних меблів на замовлення." />
-    <meta name="twitter:image" content="https://geometriya-web-kappa.vercel.app/og-image.jpg" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@400&display=swap"
-      rel="stylesheet"
+    <!-- Primary SEO (Київ та Україна) -->
+    <title>GEOMETRIYA — Кухні та меблі на замовлення у Києві | Власне виробництво</title>
+    <meta
+      name="description"
+      content="Виготовлення кухонь, гардеробних та корпусних меблів на замовлення у Києві та області. Прямий виробник: точність ±0.5 мм, натуральний шпон, камінь та анодований алюміній. Розрахунок вартості під ключ."
     />
+    <meta
+      name="keywords"
+      content="кухні на замовлення Київ, меблі на замовлення Київ, корпусні меблі Київ, виготовлення кухонь Київ, гардеробні на замовлення Київ, меблева мануфактура GEOMETRIYA"
+    />
+    <!-- __SEO_ROBOTS__ -->
+    <!-- __SEO_CANONICAL__ -->
+
+    <!-- Local Geo Targeting (Kyiv, Ukraine) -->
+    <meta name="geo.region" content="UA-30" />
+    <meta name="geo.placename" content="Kyiv" />
+    <meta name="geo.position" content="50.4501;30.5234" />
+    <meta name="ICBM" content="50.4501, 30.5234" />
+
+    <!-- Open Graph (Telegram / Viber / Instagram / Facebook) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="GEOMETRIYA" />
+    <!-- __SEO_OG_URL__ -->
+    <meta
+      property="og:title"
+      content="GEOMETRIYA — Кухні та меблі на замовлення у Києві"
+    />
+    <meta
+      property="og:description"
+      content="Прямий виробник дизайнерських кухонь та корпусних меблів у Києві. Повний цикл виробництва під ключ."
+    />
+    <meta property="og:image" content="__SITE_URL__/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="GEOMETRIYA — Кухні та меблі на замовлення у Києві"
+    />
+    <meta
+      name="twitter:description"
+      content="Прямий виробник кухонь, гардеробних та стінових панелей у Києві."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-cover.jpg" />
+
+    <!-- Structured Data: Local Furniture Manufacturer in Kyiv -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FurnitureStore",
+        "name": "GEOMETRIYA",
+        "__SEO_JSONLD_URL__"
+        "telephone": "+380956284131",
+        "priceRange": "$$$",
+        "description": "Прямий виробник кухонь, гардеробних та корпусних меблів на замовлення у Києві та Київській області.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Київ",
+          "addressRegion": "Київська область",
+          "addressCountry": "UA"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 50.4501,
+          "longitude": 30.5234
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Київ"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "Київська область"
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Виготовлення меблів на замовлення",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Кухні на замовлення у Києві"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Гардеробні системи та шафи на замовлення"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Стінові панелі та індивідуальні інтер'єрні рішення"
+              }
+            }
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

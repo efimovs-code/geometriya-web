@@ -1,5 +1,9 @@
 <template>
-  <section id="top" class="hero-section">
+  <section
+    id="top"
+    class="hero-section"
+    :style="{ '--hero-h': heroHeight }"
+  >
     <div class="hero-container">
       <div class="hero-center">
         <h1 class="hero-title animate-in">{{ t.title }}</h1>
@@ -27,6 +31,13 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import ContactModal from "./ContactModal.vue";
 
 const isModalOpen = ref(false);
+
+// Lock initial viewport height in pixels so Telegram toolbar collapse never jumps the hero
+const heroHeight = ref(
+  typeof window !== "undefined" ? `${window.innerHeight}px` : "100vh"
+);
+
+let lastWidth = 0;
 
 const lang = ref(
   typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
@@ -57,12 +68,33 @@ const openModal = () => {
   isModalOpen.value = true;
 };
 
+// Ignore vertical resize events triggered by Telegram toolbars on mobile/tablet
+const handleResize = () => {
+  const currentWidth = window.innerWidth;
+
+  if (currentWidth >= 1024) {
+    lastWidth = currentWidth;
+    heroHeight.value = `${window.innerHeight}px`;
+    return;
+  }
+
+  if (currentWidth === lastWidth) return;
+
+  lastWidth = currentWidth;
+  heroHeight.value = `${window.innerHeight}px`;
+};
+
 onMounted(() => {
+  lastWidth = window.innerWidth;
+  heroHeight.value = `${window.innerHeight}px`;
+
   window.addEventListener("geom-lang-change", onLangChange);
+  window.addEventListener("resize", handleResize, { passive: true });
 });
 
 onUnmounted(() => {
   window.removeEventListener("geom-lang-change", onLangChange);
+  window.removeEventListener("resize", handleResize);
 });
 </script>
 
@@ -70,8 +102,7 @@ onUnmounted(() => {
 .hero-section {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--hero-h, 100vh);
   padding-top: 76px;
   display: flex;
   flex-direction: column;
@@ -145,6 +176,7 @@ onUnmounted(() => {
   border: none;
   font-family: inherit;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -179,7 +211,7 @@ onUnmounted(() => {
 
 .animate-in {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translate3d(0, 14px, 0);
   animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -194,7 +226,7 @@ onUnmounted(() => {
 @keyframes heroFadeUp {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

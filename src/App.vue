@@ -51,6 +51,11 @@ provide('lenis', lenis);
 let rafId = null;
 let isNativeFallback = false;
 
+const getAnchorOffset = () => {
+  const headerHeight = window.innerWidth <= 767 ? 64 : 76;
+  return -(headerHeight + 16);
+};
+
 const createNativeScrollFallback = () => ({
   scrollTo(target, options = {}) {
     const offset = options.offset || 0;
@@ -70,12 +75,8 @@ const createNativeScrollFallback = () => ({
       });
     }
   },
-  stop() {
-    document.body.style.overflow = 'hidden';
-  },
-  start() {
-    document.body.style.overflow = '';
-  },
+  stop() {},
+  start() {},
   destroy() {},
 });
 
@@ -102,8 +103,8 @@ const handleAnchorClick = (e) => {
           : target;
 
       lenis.value?.scrollTo(resolvedTarget, {
-        offset: -100, 
-        duration: 1.5, 
+        offset: getAnchorOffset(),
+        duration: 1.5,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
       });
     }
@@ -158,12 +159,13 @@ onUnmounted(() => {
 .app-container {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
+  width: 100%;
+  min-height: 100%;
   background-color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 /* ==========================================================================
@@ -171,6 +173,13 @@ onUnmounted(() => {
    ========================================================================== */
 :deep(section),
 :deep(footer) {
-  scroll-margin-top: 100px;
+  scroll-margin-top: 92px;
+}
+
+@media (max-width: 767px) {
+  :deep(section),
+  :deep(footer) {
+    scroll-margin-top: 80px;
+  }
 }
 </style>

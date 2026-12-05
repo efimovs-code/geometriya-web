@@ -1,5 +1,5 @@
 <template>
-  <section id="reviews" class="reviews-section">
+  <section id="reviews" ref="sectionRef" class="reviews-section">
     <div class="reviews-container">
       <div class="section-header animate-on-scroll">
         <span class="eyebrow">{{ t.eyebrow }}</span>
@@ -10,8 +10,8 @@
     <div
       ref="trackRef"
       class="swipe-track animate-on-scroll"
-      @scroll.passive="handleTrackScroll"
-      @scrollend="handleTrackScroll"
+      @scroll.passive="onTrackScroll"
+      @scrollend="onTrackScrollEnd"
     >
       <article
         v-for="(review, idx) in t.reviews"
@@ -81,9 +81,13 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 
+const sectionRef = ref(null);
 const trackRef = ref(null);
 const cardRefs = ref([]);
 const activeIndex = ref(0);
+
+let rafId = null;
+let scrollSettleTimer = null;
 
 const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
 const onLangChange = (e) => {
@@ -133,7 +137,7 @@ const dictionary = {
 
 const t = computed(() => dictionary[lang.value] || dictionary.ua);
 
-const handleTrackScroll = () => {
+const updateActiveCard = () => {
   const track = trackRef.value;
   if (!track || !cardRefs.value.length) return;
 
@@ -147,17 +151,39 @@ const handleTrackScroll = () => {
   let closestIdx = 0;
   let minDistance = Infinity;
 
-  cardRefs.value.forEach((el, idx) => {
-    if (!el) return;
+  for (let idx = 0; idx < cardRefs.value.length; idx++) {
+    const el = cardRefs.value[idx];
+    if (!el) continue;
     const targetScroll = el.offsetLeft - baseOffset;
     const dist = Math.abs(track.scrollLeft - targetScroll);
     if (dist < minDistance) {
       minDistance = dist;
       closestIdx = idx;
     }
-  });
+  }
 
-  activeIndex.value = closestIdx;
+  if (activeIndex.value !== closestIdx) {
+    activeIndex.value = closestIdx;
+  }
+};
+
+const onTrackScroll = () => {
+  if (!rafId) {
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      updateActiveCard();
+    });
+  }
+
+  clearTimeout(scrollSettleTimer);
+  scrollSettleTimer = setTimeout(() => {
+    updateActiveCard();
+  }, 120);
+};
+
+const onTrackScrollEnd = () => {
+  clearTimeout(scrollSettleTimer);
+  updateActiveCard();
 };
 
 const scrollToCard = (idx) => {
@@ -197,13 +223,16 @@ onMounted(() => {
     { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
   );
 
-  document.querySelectorAll("#reviews .animate-on-scroll").forEach((el) => {
+  const root = sectionRef.value || document;
+  root.querySelectorAll(".animate-on-scroll").forEach((el) => {
     observer.observe(el);
   });
 });
 
 onUnmounted(() => {
   window.removeEventListener("geom-lang-change", onLangChange);
+  if (rafId) cancelAnimationFrame(rafId);
+  clearTimeout(scrollSettleTimer);
   if (observer) observer.disconnect();
 });
 </script>
@@ -217,7 +246,7 @@ onUnmounted(() => {
   color: #181818;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .reviews-container {
@@ -274,6 +303,8 @@ onUnmounted(() => {
   border: 1px solid #EAEAE6;
   border-radius: 16px;
   box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .stars {
@@ -322,6 +353,7 @@ onUnmounted(() => {
   border: none;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -364,13 +396,15 @@ onUnmounted(() => {
 
 .animate-on-scroll {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 16px, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-on-scroll.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 @media (max-width: 992px) {
@@ -390,10 +424,12 @@ onUnmounted(() => {
     display: flex;
     max-width: none;
     overflow-x: auto;
+    overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scroll-padding-left: 24px;
     padding: 0 24px;
     gap: 16px;
+    touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -410,6 +446,7 @@ onUnmounted(() => {
     padding: 32px 24px;
     border-radius: 14px;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
     opacity: 1;
   }
 

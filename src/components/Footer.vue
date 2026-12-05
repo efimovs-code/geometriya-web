@@ -1,5 +1,5 @@
 <template>
-  <footer id="footer" class="footer-section">
+  <footer id="footer" ref="footerRef" class="footer-section">
     <div class="footer-container">
       <div class="footer-cta-wrapper animate-on-scroll">
         <h2 class="footer-title">{{ t.title }}</h2>
@@ -42,7 +42,9 @@
       </div>
     </div>
 
-    <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
+    <Teleport to="body">
+      <ContactModal :isOpen="isModalOpen" @close="isModalOpen = false" />
+    </Teleport>
   </footer>
 </template>
 
@@ -51,12 +53,15 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import EfimovsBadge from "./EfimovsBadge.vue";
 import ContactModal from "./ContactModal.vue";
 
+const footerRef = ref(null);
 const isModalOpen = ref(false);
 const isEmailCopied = ref(false);
 
 const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
 const onLangChange = (e) => {
-  lang.value = e.detail;
+  if (e.detail) {
+    lang.value = e.detail;
+  }
 };
 
 const dictionary = {
@@ -118,7 +123,8 @@ onMounted(() => {
     { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
   );
 
-  document.querySelectorAll("#footer .animate-on-scroll").forEach((el) => {
+  const root = footerRef.value || document;
+  root.querySelectorAll(".animate-on-scroll").forEach((el) => {
     observer.observe(el);
   });
 });
@@ -137,6 +143,7 @@ onUnmounted(() => {
   color: #181818;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 .footer-container {
@@ -178,12 +185,20 @@ onUnmounted(() => {
   font-size: 14.5px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-cta:hover {
-  background-color: #A94B15;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-cta:hover {
+    background-color: #A94B15;
+    transform: translateY(-1px);
+  }
+}
+
+.btn-cta:active {
+  transform: scale(0.98);
 }
 
 .footer-contacts-inline {
@@ -213,6 +228,8 @@ onUnmounted(() => {
   font-weight: 500;
   color: #181818;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease;
 }
 
@@ -241,13 +258,15 @@ onUnmounted(() => {
 
 .animate-on-scroll {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 16px, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-on-scroll.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 @media (max-width: 767px) {

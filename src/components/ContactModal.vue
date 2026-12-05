@@ -292,7 +292,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, inject, onMounted, onUnmounted } from "vue";
 
 const props = defineProps({
   isOpen: {
@@ -302,8 +302,11 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close"]);
+const lenis = inject("lenis", null);
 
 const viewMode = ref("form");
+let savedScrollY = 0;
+let isScrollLocked = false;
 
 const lang = ref(
   typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
@@ -543,19 +546,55 @@ const handleKeydown = (e) => {
   }
 };
 
+const lockBodyScroll = () => {
+  if (isScrollLocked) return;
+  isScrollLocked = true;
+
+  savedScrollY = window.scrollY || window.pageYOffset || 0;
+  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+  const header = document.querySelector(".site-header");
+
+  lenis?.value?.stop?.();
+
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${savedScrollY}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.style.overflow = "hidden";
+
+  if (scrollbarWidth > 0) {
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
+    if (header) header.style.paddingRight = `${scrollbarWidth}px`;
+  }
+};
+
+const unlockBodyScroll = () => {
+  if (!isScrollLocked) return;
+  isScrollLocked = false;
+
+  const header = document.querySelector(".site-header");
+
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.width = "";
+  document.body.style.overflow = "";
+  document.body.style.paddingRight = "";
+  if (header) header.style.paddingRight = "";
+
+  window.scrollTo(0, savedScrollY);
+  lenis?.value?.start?.();
+};
+
 watch(
   () => props.isOpen,
   (newVal) => {
-    const header = document.querySelector(".site-header");
     if (newVal) {
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-      document.body.style.overflow = "hidden";
-      if (header) header.style.paddingRight = `${scrollbarWidth}px`;
+      lockBodyScroll();
     } else {
-      document.body.style.paddingRight = "";
-      document.body.style.overflow = "";
-      if (header) header.style.paddingRight = "";
+      unlockBodyScroll();
       setTimeout(() => {
         viewMode.value = "form";
         submitError.value = "";
@@ -572,10 +611,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener("geom-lang-change", onLangChange);
   window.removeEventListener("keydown", handleKeydown);
-  document.body.style.paddingRight = "";
-  document.body.style.overflow = "";
-  const header = document.querySelector(".site-header");
-  if (header) header.style.paddingRight = "";
+  unlockBodyScroll();
 });
 </script>
 
@@ -593,12 +629,15 @@ onUnmounted(() => {
   z-index: 9999;
   box-sizing: border-box;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-container {
   position: relative;
   width: 100%;
   max-width: 460px;
+  margin: auto;
   padding: 52px 32px 28px;
   background: #FFFFFF;
   border: 1px solid #EAEAE6;
@@ -1142,6 +1181,14 @@ onUnmounted(() => {
 .modal-card-swap-leave-to {
   opacity: 0;
   transform: scale(0.97) translateY(-6px);
+}
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    background: rgba(24, 24, 24, 0.58);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @media (max-width: 480px) {

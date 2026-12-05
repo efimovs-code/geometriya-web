@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
-
 *,
 *::before,
 *::after {
@@ -12,6 +10,7 @@
    HTML & SCROLL BEHAVIOR
    ========================================================================== */
 html {
+  background-color: #ffffff;
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
 }
@@ -20,13 +19,12 @@ html {
    BASE BODY STYLES
    ========================================================================== */
 body {
-  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #050505;
-  color: #ffffff;
+  min-height: 100%;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #ffffff;
+  color: #181818;
   line-height: 1.6;
-  overflow-x: hidden;
   overflow-x: clip;
-  -webkit-overflow-scrolling: touch;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -34,10 +32,10 @@ body {
 /* ==========================================================================
    MEDIA DEFAULTS
    ========================================================================== */
-img, 
-picture, 
-video, 
-canvas, 
+img,
+picture,
+video,
+canvas,
 svg {
   display: block;
   max-width: 100%;
@@ -46,7 +44,8 @@ svg {
 /* ==========================================================================
    LENIS SMOOTH SCROLL SYSTEM CLASSES
    ========================================================================== */
-html.lenis, html.lenis body {
+html.lenis,
+html.lenis body {
   height: auto;
 }
 

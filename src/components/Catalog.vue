@@ -318,7 +318,6 @@ onBeforeUnmount(() => {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  isolation: isolate;
 }
 
 .container {
@@ -409,6 +408,8 @@ onBeforeUnmount(() => {
   height: 100%;
   object-fit: cover;
   opacity: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: opacity 0.4s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -476,6 +477,7 @@ onBeforeUnmount(() => {
   border: none;
   font-family: inherit;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -547,6 +549,7 @@ onBeforeUnmount(() => {
     gap: 16px;
     padding: 0 20px;
     scroll-padding-left: 20px;
+    touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
@@ -567,8 +570,10 @@ onBeforeUnmount(() => {
     display: block;
     width: 100%;
     opacity: 0.4;
-    transform: scale(0.9) translateZ(0);
+    transform: translate3d(0, 0, 0) scale(0.9);
     transform-origin: center top;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                 opacity 0.35s ease;
     -webkit-tap-highlight-color: transparent;
@@ -576,12 +581,12 @@ onBeforeUnmount(() => {
 
   .projects-carousel .project-item.is-mobile-active {
     opacity: 1;
-    transform: scale(1) translateZ(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   .projects-carousel .image-box {
     aspect-ratio: 16 / 11;
-    transform: translateZ(0);
+    transform: translate3d(0, 0, 0);
     transition: border-color 0.35s ease;
   }
 

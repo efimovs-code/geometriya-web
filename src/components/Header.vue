@@ -142,6 +142,9 @@ const isMenuOpen = ref(false);
 const isModalOpen = ref(false);
 const isScrolled = ref(false);
 
+let savedScrollY = 0;
+let isMenuScrollLocked = false;
+
 const lang = ref(
   typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua"
 );
@@ -169,12 +172,55 @@ const dictionary = {
 
 const t = computed(() => dictionary[lang.value] || dictionary.ua);
 
-watch(isMenuOpen, (open) => {
-  if (typeof document !== "undefined") {
-    document.body.style.overflow = open ? "hidden" : "";
+const lockMenuScroll = () => {
+  if (typeof document === "undefined" || isMenuScrollLocked) return;
+  isMenuScrollLocked = true;
+
+  savedScrollY = window.scrollY || window.pageYOffset || 0;
+  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+  const header = document.querySelector(".site-header");
+
+  lenis?.value?.stop?.();
+
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${savedScrollY}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.style.overflow = "hidden";
+
+  if (scrollbarWidth > 0) {
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
+    if (header) header.style.paddingRight = `${scrollbarWidth}px`;
   }
-  if (lenis?.value) {
-    open ? lenis.value.stop() : lenis.value.start();
+};
+
+const unlockMenuScroll = (restorePosition = true) => {
+  if (typeof document === "undefined" || !isMenuScrollLocked) return;
+  isMenuScrollLocked = false;
+
+  const header = document.querySelector(".site-header");
+
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.width = "";
+  document.body.style.overflow = "";
+  document.body.style.paddingRight = "";
+  if (header) header.style.paddingRight = "";
+
+  if (restorePosition) {
+    window.scrollTo(0, savedScrollY);
+  }
+  lenis?.value?.start?.();
+};
+
+watch(isMenuOpen, (open) => {
+  if (open) {
+    lockMenuScroll();
+  } else {
+    unlockMenuScroll(true);
   }
 });
 
@@ -235,7 +281,7 @@ const handleMobileNav = (href) => {
   isMenuOpen.value = false;
   setTimeout(() => {
     scrollToSection(href);
-  }, 120);
+  }, 60);
 };
 
 const openModal = () => {
@@ -246,7 +292,7 @@ const handleMobileCta = () => {
   isMenuOpen.value = false;
   setTimeout(() => {
     isModalOpen.value = true;
-  }, 120);
+  }, 60);
 };
 
 const handleScroll = () => {
@@ -278,10 +324,7 @@ onUnmounted(() => {
   window.removeEventListener("resize", handleResize);
   window.removeEventListener("keydown", handleKeydown);
   window.removeEventListener("geom-lang-change", onExternalLangChange);
-  if (typeof document !== "undefined") {
-    document.body.style.overflow = "";
-  }
-  lenis?.value?.start();
+  unlockMenuScroll(false);
 });
 </script>
 
@@ -297,6 +340,9 @@ onUnmounted(() => {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid transparent;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: border-color 0.25s ease, background-color 0.25s ease;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -332,6 +378,7 @@ onUnmounted(() => {
   text-decoration: none;
   color: #181818;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .desktop-nav {
@@ -373,6 +420,7 @@ onUnmounted(() => {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -397,6 +445,8 @@ onUnmounted(() => {
   letter-spacing: 0.04em;
   color: #9A9A95;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease;
 }
 
@@ -428,6 +478,7 @@ onUnmounted(() => {
   border: 1px solid #DCDCD6;
   border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -456,6 +507,14 @@ onUnmounted(() => {
 @media (max-width: 767px) {
   .site-header {
     height: 64px;
+    background-color: #FFFFFF;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .site-header.is-scrolled {
+    background-color: #FFFFFF;
+    border-bottom-color: #EAEAE6;
   }
 
   .header-container {
@@ -490,8 +549,6 @@ onUnmounted(() => {
   bottom: 0;
   z-index: 200;
   width: min(82vw, 340px);
-  height: 100vh;
-  height: 100dvh;
   padding: 20px 28px 32px;
   background-color: #FFFFFF;
   border-left: 1px solid #EAEAE6;
@@ -522,6 +579,7 @@ onUnmounted(() => {
   border: 1px solid #DCDCD6;
   border-radius: 50%;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
@@ -548,6 +606,7 @@ onUnmounted(() => {
   text-transform: uppercase;
   text-decoration: none;
   color: #181818;
+  touch-action: manipulation;
   transition: color 0.2s ease, transform 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -573,6 +632,7 @@ onUnmounted(() => {
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
@@ -580,6 +640,14 @@ onUnmounted(() => {
 .btn-drawer-cta:active {
   background-color: #A94B15;
   transform: scale(0.98);
+}
+
+@media (max-width: 767px) {
+  .drawer-backdrop {
+    background-color: rgba(24, 24, 24, 0.48);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Backdrop & right slide transitions */

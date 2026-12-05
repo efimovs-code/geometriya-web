@@ -1,5 +1,5 @@
 <template>
-  <section class="founder-section">
+  <section ref="sectionRef" class="founder-section">
     <div class="founder-container">
       <div class="founder-card animate-on-scroll">
         <div class="founder-visual">
@@ -39,9 +39,13 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import founderImg from "../assets/founder.png";
 
+const sectionRef = ref(null);
+
 const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
 const onLangChange = (e) => {
-  lang.value = e.detail;
+  if (e.detail) {
+    lang.value = e.detail;
+  }
 };
 
 const dictionary = {
@@ -80,7 +84,8 @@ onMounted(() => {
     { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
   );
 
-  document.querySelectorAll(".founder-section .animate-on-scroll").forEach((el) => {
+  const root = sectionRef.value || document;
+  root.querySelectorAll(".animate-on-scroll").forEach((el) => {
     observer.observe(el);
   });
 });
@@ -99,6 +104,7 @@ onUnmounted(() => {
   border-bottom: 1px solid #EAEAE6;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 .founder-container {
@@ -175,6 +181,8 @@ onUnmounted(() => {
   object-position: center top;
   border: 1px solid #E5E5E0;
   flex-shrink: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .author-meta {
@@ -196,13 +204,15 @@ onUnmounted(() => {
 
 .animate-on-scroll {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 16px, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-on-scroll.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 @media (max-width: 768px) {

@@ -59,7 +59,13 @@ const dictionary = {
 const t = computed(() => dictionary[lang.value] || dictionary.ua);
 
 const updateVisibility = () => {
-  isVisible.value = window.scrollY > 120;
+  if (typeof document !== "undefined" && document.body.style.position === "fixed") {
+    return;
+  }
+  const nextVisible = window.scrollY > 120;
+  if (isVisible.value !== nextVisible) {
+    isVisible.value = nextVisible;
+  }
 };
 
 const handleScroll = () => {
@@ -89,12 +95,16 @@ onUnmounted(() => {
 /* Static outer hitbox — prevents edge-hover jitter and disables clicks while hidden */
 .floating-call-btn {
   position: fixed;
-  right: 32px;
-  bottom: 32px;
+  right: calc(32px + env(safe-area-inset-right, 0px));
+  bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   display: inline-flex;
   text-decoration: none;
   pointer-events: none;
+  touch-action: manipulation;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   -webkit-tap-highlight-color: transparent;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -119,8 +129,9 @@ onUnmounted(() => {
     0 10px 28px rgba(24, 24, 24, 0.16),
     0 2px 6px rgba(194, 89, 28, 0.22);
   opacity: 0;
-  transform: translateY(20px) scale(0.92);
-  will-change: transform, opacity;
+  transform: translate3d(0, 20px, 0) scale(0.92);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
     opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
@@ -130,7 +141,7 @@ onUnmounted(() => {
 
 .floating-call-btn.is-visible .floating-call-inner {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .icon-wrap {
@@ -158,7 +169,7 @@ onUnmounted(() => {
 @media (hover: hover) and (pointer: fine) {
   .floating-call-btn.is-visible:hover .floating-call-inner {
     background-color: #A94B15;
-    transform: translateY(-3px) scale(1);
+    transform: translate3d(0, -3px, 0) scale(1);
     box-shadow:
       0 14px 34px rgba(24, 24, 24, 0.22),
       0 4px 12px rgba(194, 89, 28, 0.28);
@@ -170,14 +181,14 @@ onUnmounted(() => {
 }
 
 .floating-call-btn.is-visible:active .floating-call-inner {
-  transform: scale(0.96);
+  transform: translate3d(0, 0, 0) scale(0.96);
 }
 
 /* Compact circular button on mobile */
 @media (max-width: 767px) {
   .floating-call-btn {
-    right: 20px;
-    bottom: 20px;
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
   .floating-call-inner {

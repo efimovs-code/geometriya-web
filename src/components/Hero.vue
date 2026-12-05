@@ -22,13 +22,16 @@
         </div>
       </div>
 
-      <!-- Bottom furniture showcase (size locked to width/px so TG toolbars never shift it) -->
+      <!-- Bottom furniture showcase (decoded before reveal so text & image appear together) -->
       <div class="hero-showcase-stage hero-reveal-item reveal-step-2" aria-hidden="true">
         <div class="showcase-aura"></div>
         <div class="showcase-float">
           <img
+            ref="imgRef"
             :src="heroShelvingImg"
             alt=""
+            width="1376"
+            height="768"
             class="showcase-render"
             loading="eager"
             fetchpriority="high"
@@ -53,6 +56,7 @@ import heroShelvingImg from "../assets/hero-shelving.jpg";
 const isModalOpen = ref(false);
 const heroSection = ref(null);
 const titleRef = ref(null);
+const imgRef = ref(null);
 const isVisible = ref(true);
 const isReady = ref(false);
 
@@ -113,6 +117,32 @@ const fitTitle = async () => {
   }
 };
 
+// Wait until the hero image is fully downloaded and GPU-decoded before revealing the hero
+const waitForHeroImage = () => {
+  return new Promise((resolve) => {
+    const img = imgRef.value;
+    if (!img) {
+      resolve();
+      return;
+    }
+
+    const decodeAndResolve = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(resolve).catch(resolve);
+      } else {
+        resolve();
+      }
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      decodeAndResolve();
+    } else {
+      img.addEventListener("load", decodeAndResolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    }
+  });
+};
+
 // Ignore vertical resize events triggered by Telegram toolbars on mobile/tablet
 const handleResize = () => {
   const currentWidth = window.innerWidth;
@@ -137,13 +167,22 @@ onMounted(async () => {
   lastWidth = window.innerWidth;
   heroHeight.value = `${window.innerHeight}px`;
 
-  if (document.fonts && document.fonts.ready) {
-    await Promise.race([
-      document.fonts.ready,
-      new Promise((resolve) => setTimeout(resolve, 150)),
-    ]);
-  }
+  await nextTick();
 
+  const fontsReady =
+    document.fonts && document.fonts.ready
+      ? Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => setTimeout(resolve, 250)),
+        ])
+      : Promise.resolve();
+
+  const imageReady = Promise.race([
+    waitForHeroImage(),
+    new Promise((resolve) => setTimeout(resolve, 1200)),
+  ]);
+
+  await Promise.all([fontsReady, imageReady]);
   await fitTitle();
 
   outerRafId = requestAnimationFrame(() => {
@@ -220,8 +259,8 @@ onBeforeUnmount(() => {
   transform: translate3d(0, 16px, 0);
   will-change: opacity, transform;
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-section.is-ready .hero-reveal-item {
@@ -234,7 +273,7 @@ onBeforeUnmount(() => {
 }
 
 .hero-section.is-ready .reveal-step-2 {
-  transition-delay: 0.14s;
+  transition-delay: 0.09s;
 }
 
 /* HERO SECTION LAYOUT — pixel-locked --hero-h prevents Telegram WebView jitter */

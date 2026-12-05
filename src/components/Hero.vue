@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 112px 0 36px;
+  padding: 162px 0 20px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F7 54%, #F7F6F4 100%);
   border-bottom: 1px solid #EAEAE6;
   color: #181818;
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
 .showcase-render {
   width: 100%;
   height: auto;
-  max-height: 380px;
+  max-height: 370px;
   object-fit: contain;
   display: block;
   mix-blend-mode: multiply;
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
 @media (min-width: 768px) and (max-width: 1023px) {
   .hero-section {
     min-height: var(--hero-h, 100vh);
-    padding: 104px 0 32px;
+    padding: 146px 0 20px;
   }
 
   .hero-container {
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: 320px;
+    max-height: 315px;
   }
 }
 
@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
   .hero-section {
     min-height: var(--hero-h, 100vh);
     height: auto;
-    padding: 96px 0 28px;
+    padding: 132px 0 18px;
   }
 
   .hero-container {
@@ -508,7 +508,7 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: 265px;
+    max-height: 260px;
     -webkit-mask-image:
       linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%),
       linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
 /* COMPACT PHONES (<= 380PX) */
 @media (max-width: 380px) {
   .hero-section {
-    padding-top: 86px;
+    padding: 118px 0 16px;
   }
 
   .hero-container {
@@ -531,7 +531,7 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: 220px;
+    max-height: 215px;
   }
 }
 </style>

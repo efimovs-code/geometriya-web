@@ -404,7 +404,6 @@ const handleFileChange = (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
 
-  // Non-image files (PDF/DWG) capped at 3.5 MB so base64 stays within Vercel 4.5 MB limit
   const isImage = file.type.startsWith("image/");
   const maxBytes = isImage ? 15 * 1024 * 1024 : 3.5 * 1024 * 1024;
 
@@ -448,7 +447,6 @@ const fileToBase64Payload = (file) =>
       return;
     }
 
-    // Compress large mobile photos on client before sending
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
     img.onload = () => {
@@ -630,6 +628,7 @@ onUnmounted(() => {
   border: 1px solid #EAEAE6;
   border-radius: 50%;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -700,6 +699,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 0.2s ease,
@@ -726,16 +726,17 @@ onUnmounted(() => {
 
 .form-input {
   width: 100%;
-  height: 46px;
+  height: 48px;
   padding: 0 14px;
   background: #F9F9F8;
   color: #181818;
   border: 1px solid #EAEAE6;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   box-sizing: border-box;
   outline: none;
+  touch-action: manipulation;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -779,6 +780,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 400;
   cursor: pointer;
+  touch-action: manipulation;
   box-sizing: border-box;
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
@@ -849,6 +851,7 @@ onUnmounted(() => {
   font-size: 14.5px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
@@ -910,6 +913,7 @@ onUnmounted(() => {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
@@ -964,6 +968,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }

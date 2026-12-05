@@ -43,13 +43,41 @@ import Footer from './components/Footer.vue';
 import FloatingCallButton from './components/FloatingCallButton.vue';
 
 // ==========================================================================
-// LENIS SMOOTH SCROLL INITIALIZATION
+// LENIS SMOOTH SCROLL INITIALIZATION (Desktop only, native scroll on touch/TG)
 // ==========================================================================
-// We use `shallowRef` and `provide` to pass Lenis to `Header.vue`.
 const lenis = shallowRef(null);
 provide('lenis', lenis);
 
-let rafId;
+let rafId = null;
+let isNativeFallback = false;
+
+const createNativeScrollFallback = () => ({
+  scrollTo(target, options = {}) {
+    const offset = options.offset || 0;
+    if (typeof target === 'number') {
+      window.scrollTo({
+        top: Math.max(0, target + offset),
+        behavior: 'smooth',
+      });
+      return;
+    }
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: 'smooth',
+      });
+    }
+  },
+  stop() {
+    document.body.style.overflow = 'hidden';
+  },
+  start() {
+    document.body.style.overflow = '';
+  },
+  destroy() {},
+});
 
 // Global anchor link click interceptor
 const handleAnchorClick = (e) => {
@@ -83,27 +111,37 @@ const handleAnchorClick = (e) => {
 };
 
 onMounted(() => {
-  lenis.value = new Lenis({
-    duration: 1.2, 
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
-    orientation: 'vertical',
-    gestureOrientation: 'vertical',
-    smoothWheel: true,
-    wheelMultiplier: 1,
-    touchMultiplier: 2, 
-  });
+  const isTouchDevice =
+    window.matchMedia('(pointer: coarse)').matches ||
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0;
 
-  function raf(time) {
-    lenis.value?.raf(time);
+  if (isTouchDevice) {
+    isNativeFallback = true;
+    lenis.value = createNativeScrollFallback();
+  } else {
+    lenis.value = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1,
+    });
+
+    function raf(time) {
+      lenis.value?.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+
     rafId = requestAnimationFrame(raf);
   }
 
-  rafId = requestAnimationFrame(raf);
   document.addEventListener('click', handleAnchorClick);
 });
 
 onUnmounted(() => {
-  if (lenis.value) {
+  if (lenis.value && !isNativeFallback) {
     lenis.value.destroy();
   }
   if (rafId) {
@@ -121,8 +159,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100svh;
   background-color: #ffffff;
-  /* Global font family fallback */
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -131,11 +169,6 @@ onUnmounted(() => {
 /* ==========================================================================
    SMOOTH SCROLL OFFSET FIX
    ========================================================================== */
-/* 
-  Uses :deep() to reach root <section> elements 
-  in the middle of the subsidiary components. This protects headers from being overwritten 
-  with a fixed header when going directly to the main message (#id).
-*/
 :deep(section),
 :deep(footer) {
   scroll-margin-top: 100px;

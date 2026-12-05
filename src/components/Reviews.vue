@@ -91,7 +91,9 @@ let scrollSettleTimer = null;
 
 const lang = ref(typeof window !== "undefined" ? localStorage.getItem("geom_lang") || "ua" : "ua");
 const onLangChange = (e) => {
-  lang.value = e.detail;
+  if (e.detail) {
+    lang.value = e.detail;
+  }
 };
 
 const dictionary = {
@@ -303,8 +305,25 @@ onUnmounted(() => {
   border: 1px solid #EAEAE6;
   border-radius: 16px;
   box-sizing: border-box;
+  cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swipe-card:hover {
+    transform: translate3d(0, -6px, 0);
+    border-color: #D4D4CE;
+    box-shadow: 0 18px 40px rgba(24, 24, 24, 0.055);
+  }
+
+  .swipe-card:hover .review-author {
+    border-top-color: #E6DFD8;
+  }
 }
 
 .stars {
@@ -330,6 +349,7 @@ onUnmounted(() => {
 .review-author {
   padding-top: 20px;
   border-top: 1px solid #F0F0EC;
+  transition: border-top-color 0.35s ease;
 }
 
 .author-name {
@@ -448,6 +468,10 @@ onUnmounted(() => {
     scroll-snap-align: start;
     scroll-snap-stop: always;
     opacity: 1;
+  }
+
+  .swipe-card.is-active {
+    border-color: #DCDCD6;
   }
 
   .stars {

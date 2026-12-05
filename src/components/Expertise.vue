@@ -346,6 +346,10 @@ onBeforeUnmount(() => {
   margin-top: -12%;
 }
 
+.project-item {
+  cursor: pointer;
+}
+
 .desktop-grid .project-item {
   width: 100%;
   display: block;
@@ -518,6 +522,7 @@ onBeforeUnmount(() => {
   .projects-carousel .project-item {
     display: block;
     width: 100%;
+    cursor: pointer;
     opacity: 0.4;
     transform: translate3d(0, 0, 0) scale(0.9);
     transform-origin: center top;

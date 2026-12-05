@@ -519,7 +519,7 @@ onBeforeUnmount(() => {
       transparent 0%,
       #000 12%,
       #000 76%,
-      transparent 98%
+      transparent 97%
     );
   }
 }

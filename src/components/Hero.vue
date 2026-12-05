@@ -20,23 +20,20 @@
         </div>
       </div>
 
-      <!-- Bottom floating furniture showcase (Desktop + Tablet + Mobile) -->
+      <!-- Bottom furniture showcase -->
       <div class="hero-showcase-stage hero-reveal-item reveal-step-2" aria-hidden="true">
         <div class="showcase-aura"></div>
 
         <div class="showcase-mask-x">
           <div class="showcase-mask-y">
-            <div class="showcase-float">
-              <img
-                :src="heroShelvingImg"
-                alt=""
-                class="showcase-render"
-                loading="eager"
-                fetchpriority="high"
-                decoding="sync"
-              />
-              <div class="showcase-sheen"></div>
-            </div>
+            <img
+              :src="heroShelvingImg"
+              alt=""
+              class="showcase-render"
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+            />
           </div>
         </div>
       </div>
@@ -148,29 +145,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-@keyframes shelvingLevitate {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-@keyframes shelvingLightSweep {
-  0% {
-    transform: translate3d(-160%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-  22% {
-    opacity: 0.28;
-  }
-  55%, 100% {
-    transform: translate3d(280%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-}
-
 /* SYNCHRONIZED ENTRANCE */
 .hero-reveal-item {
   opacity: 0;
@@ -178,8 +152,8 @@ onBeforeUnmount(() => {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-section.is-ready .hero-reveal-item {
@@ -195,7 +169,7 @@ onBeforeUnmount(() => {
   transition-delay: 0.14s;
 }
 
-/* HERO SECTION LAYOUT — locked to 100svh so Telegram toolbar collapse never jumps */
+/* HERO SECTION LAYOUT — strictly 100svh, zero dvh/lvh/vh */
 .hero-section {
   position: relative;
   width: 100%;
@@ -213,25 +187,25 @@ onBeforeUnmount(() => {
   overflow-x: clip;
 }
 
+/* Rigid gap instead of space-between so toolbar toggle never shifts the image */
 .hero-container {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  gap: 20px;
+  gap: 32px;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
-  padding: 40px 40px 24px;
+  padding: 48px 40px 32px;
   box-sizing: border-box;
 }
 
 .hero-center {
   position: relative;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -240,7 +214,6 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding-top: clamp(20px, 4svh, 48px);
   z-index: 10;
 }
 
@@ -314,11 +287,11 @@ onBeforeUnmount(() => {
   transform: scale(0.98);
 }
 
-/* FLOATING FURNITURE SHOWCASE */
+/* FURNITURE SHOWCASE */
 .hero-showcase-stage {
   position: relative;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1080px;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -344,7 +317,6 @@ onBeforeUnmount(() => {
   z-index: 0;
 }
 
-/* Static mask wrappers prevent iOS WKWebView mask re-rasterization during GPU animation */
 .showcase-mask-x {
   position: relative;
   z-index: 2;
@@ -383,62 +355,29 @@ onBeforeUnmount(() => {
   );
 }
 
-.showcase-float {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  animation: shelvingLevitate 7s ease-in-out infinite;
-}
-
 .showcase-render {
   width: 100%;
   height: auto;
-  max-height: clamp(260px, 39svh, 420px);
+  max-height: 390px;
   object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.showcase-sheen {
-  position: absolute;
-  inset: 0;
-  width: 42%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.24) 50%,
-    transparent 100%
-  );
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: shelvingLightSweep 7s ease-in-out infinite;
 }
 
 /* TABLET (768PX - 1023PX) */
 @media (min-width: 768px) and (max-width: 1023px) {
   .hero-container {
-    padding: 32px 28px 24px;
-  }
-
-  .hero-center {
-    padding-top: 24px;
+    gap: 28px;
+    padding: 40px 28px 28px;
   }
 
   .hero-showcase-stage {
-    max-width: 840px;
+    max-width: 820px;
   }
 
   .showcase-render {
-    max-height: clamp(240px, 35svh, 350px);
+    max-height: 330px;
   }
 }
 
@@ -450,14 +389,8 @@ onBeforeUnmount(() => {
   }
 
   .hero-container {
-    gap: 16px;
-    padding: 20px 20px 24px;
-  }
-
-  .hero-center {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding-top: 16px;
+    gap: 24px;
+    padding: 32px 20px 28px;
   }
 
   .hero-title {
@@ -485,7 +418,6 @@ onBeforeUnmount(() => {
     margin-left: -20px;
     margin-right: -20px;
     max-width: none;
-    flex: 0 0 auto;
   }
 
   .showcase-aura {
@@ -530,14 +462,14 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: clamp(210px, 31svh, 275px);
+    max-height: 255px;
   }
 }
 
 /* COMPACT PHONES (<= 380PX) */
 @media (max-width: 380px) {
   .showcase-render {
-    max-height: 225px;
+    max-height: 220px;
   }
 }
 </style>

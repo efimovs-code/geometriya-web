@@ -1,8 +1,10 @@
 <template>
   <section
     id="top"
+    ref="heroSection"
     class="hero-section"
-    :class="{ 'is-ready': isReady }"
+    :class="{ 'is-paused': !isVisible, 'is-ready': isReady }"
+    :style="{ '--hero-h': heroHeight }"
   >
     <div class="hero-container">
       <!-- Top & center focal block -->
@@ -20,21 +22,19 @@
         </div>
       </div>
 
-      <!-- Bottom furniture showcase -->
+      <!-- Bottom furniture showcase (size locked to width/px so TG toolbars never shift it) -->
       <div class="hero-showcase-stage hero-reveal-item reveal-step-2" aria-hidden="true">
         <div class="showcase-aura"></div>
-
-        <div class="showcase-mask-x">
-          <div class="showcase-mask-y">
-            <img
-              :src="heroShelvingImg"
-              alt=""
-              class="showcase-render"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
-            />
-          </div>
+        <div class="showcase-float">
+          <img
+            :src="heroShelvingImg"
+            alt=""
+            class="showcase-render"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+          />
+          <div class="showcase-sheen"></div>
         </div>
       </div>
     </div>
@@ -51,9 +51,17 @@ import ContactModal from "./ContactModal.vue";
 import heroShelvingImg from "../assets/hero-shelving.jpg";
 
 const isModalOpen = ref(false);
+const heroSection = ref(null);
 const titleRef = ref(null);
+const isVisible = ref(true);
 const isReady = ref(false);
 
+// Lock initial viewport height in pixels so Telegram toolbar collapse never jumps the hero
+const heroHeight = ref(
+  typeof window !== "undefined" ? `${window.innerHeight}px` : "100vh"
+);
+
+let visibilityObserver = null;
 let lastWidth = 0;
 let outerRafId = null;
 let innerRafId = null;
@@ -105,10 +113,21 @@ const fitTitle = async () => {
   }
 };
 
+// Ignore vertical resize events triggered by Telegram toolbars on mobile/tablet
 const handleResize = () => {
   const currentWidth = window.innerWidth;
+
+  if (currentWidth >= 1024) {
+    lastWidth = currentWidth;
+    heroHeight.value = `${window.innerHeight}px`;
+    fitTitle();
+    return;
+  }
+
   if (currentWidth === lastWidth) return;
+
   lastWidth = currentWidth;
+  heroHeight.value = `${window.innerHeight}px`;
   fitTitle();
 };
 
@@ -116,6 +135,7 @@ watch(lang, fitTitle);
 
 onMounted(async () => {
   lastWidth = window.innerWidth;
+  heroHeight.value = `${window.innerHeight}px`;
 
   if (document.fonts && document.fonts.ready) {
     await Promise.race([
@@ -134,6 +154,17 @@ onMounted(async () => {
 
   window.addEventListener("geom-lang-change", onLangChange);
   window.addEventListener("resize", handleResize, { passive: true });
+
+  visibilityObserver = new IntersectionObserver(
+    (entries) => {
+      isVisible.value = entries[0].isIntersecting;
+    },
+    { rootMargin: "0px 0px -100px 0px", threshold: 0 }
+  );
+
+  if (heroSection.value) {
+    visibilityObserver.observe(heroSection.value);
+  }
 });
 
 onBeforeUnmount(() => {
@@ -141,19 +172,56 @@ onBeforeUnmount(() => {
   window.removeEventListener("resize", handleResize);
   if (outerRafId) cancelAnimationFrame(outerRafId);
   if (innerRafId) cancelAnimationFrame(innerRafId);
+  if (visibilityObserver) {
+    visibilityObserver.disconnect();
+    visibilityObserver = null;
+  }
 });
 </script>
 
 <style scoped>
+@keyframes shelvingLevitate {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes shelvingAuraPulse {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes shelvingLightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.36;
+  }
+  55%, 100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
 /* SYNCHRONIZED ENTRANCE */
 .hero-reveal-item {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 16px, 0);
+  will-change: opacity, transform;
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-section.is-ready .hero-reveal-item {
@@ -162,59 +230,63 @@ onBeforeUnmount(() => {
 }
 
 .hero-section.is-ready .reveal-step-1 {
-  transition-delay: 0.03s;
+  transition-delay: 0.02s;
 }
 
 .hero-section.is-ready .reveal-step-2 {
   transition-delay: 0.14s;
 }
 
-/* HERO SECTION LAYOUT — strictly 100svh, zero dvh/lvh/vh */
+/* HERO SECTION LAYOUT — pixel-locked --hero-h prevents Telegram WebView jitter */
 .hero-section {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding-top: 76px;
+  min-height: var(--hero-h, 100vh);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F7 52%, #F7F6F4 100%);
+  justify-content: center;
+  align-items: center;
+  padding: 112px 0 36px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F7 54%, #F7F6F4 100%);
   border-bottom: 1px solid #EAEAE6;
   color: #181818;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   box-sizing: border-box;
-  overflow-x: clip;
+  overflow: hidden;
 }
 
-/* Rigid gap instead of space-between so toolbar toggle never shifts the image */
+.hero-section.is-paused .showcase-float,
+.hero-section.is-paused .showcase-aura,
+.hero-section.is-paused .showcase-sheen {
+  animation-play-state: paused !important;
+}
+
 .hero-container {
   position: relative;
-  z-index: 1;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 32px;
-  max-width: 1400px;
+  z-index: 10;
+  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
-  padding: 48px 40px 32px;
+  padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
   box-sizing: border-box;
 }
 
 .hero-center {
   position: relative;
+  z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  z-index: 10;
 }
 
 .hero-title {
@@ -287,11 +359,11 @@ onBeforeUnmount(() => {
   transform: scale(0.98);
 }
 
-/* FURNITURE SHOWCASE */
+/* FLOATING FURNITURE SHOWCASE */
 .hero-showcase-stage {
   position: relative;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1040px;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -302,74 +374,78 @@ onBeforeUnmount(() => {
 
 .showcase-aura {
   position: absolute;
-  top: 52%;
+  top: 50%;
   left: 50%;
-  transform: translate3d(-50%, -50%, 0);
-  width: 68%;
+  transform: translate(-50%, -50%);
+  width: 66%;
   height: 68%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(194, 89, 28, 0.11) 0%,
-    rgba(214, 188, 148, 0.13) 45%,
+    rgba(194, 89, 28, 0.12) 0%,
+    rgba(214, 188, 148, 0.14) 45%,
     transparent 74%
   );
+  animation: shelvingAuraPulse 4.8s ease-in-out infinite alternate;
   z-index: 0;
 }
 
-.showcase-mask-x {
+.showcase-float {
   position: relative;
   z-index: 2;
   width: 100%;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 10%,
-    #000 90%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 10%,
-    #000 90%,
-    transparent 100%
-  );
-}
-
-.showcase-mask-y {
-  width: 100%;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 76%,
-    transparent 98%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 76%,
-    transparent 98%
-  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  will-change: transform;
+  animation: shelvingLevitate 7s ease-in-out infinite;
 }
 
 .showcase-render {
   width: 100%;
   height: auto;
-  max-height: 390px;
+  max-height: 380px;
   object-fit: contain;
   display: block;
+  mix-blend-mode: multiply;
   user-select: none;
   -webkit-user-drag: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.showcase-sheen {
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: shelvingLightSweep 7s ease-in-out infinite;
 }
 
 /* TABLET (768PX - 1023PX) */
 @media (min-width: 768px) and (max-width: 1023px) {
+  .hero-section {
+    min-height: var(--hero-h, 100vh);
+    padding: 104px 0 32px;
+  }
+
   .hero-container {
-    gap: 28px;
-    padding: 40px 28px 28px;
+    padding: 0 28px;
+    gap: 30px;
   }
 
   .hero-showcase-stage {
@@ -377,20 +453,21 @@ onBeforeUnmount(() => {
   }
 
   .showcase-render {
-    max-height: 330px;
+    max-height: 320px;
   }
 }
 
 /* MOBILE (<= 767PX) */
 @media (max-width: 767px) {
   .hero-section {
-    padding-top: 64px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: var(--hero-h, 100vh);
+    height: auto;
+    padding: 96px 0 28px;
   }
 
   .hero-container {
-    gap: 24px;
-    padding: 32px 20px 28px;
+    padding: 0 20px;
+    gap: 28px;
   }
 
   .hero-title {
@@ -418,56 +495,41 @@ onBeforeUnmount(() => {
     margin-left: -20px;
     margin-right: -20px;
     max-width: none;
+    flex: 0 0 auto;
   }
 
   .showcase-aura {
-    width: 320px;
-    height: 200px;
+    width: 310px;
+    height: 195px;
   }
 
-  .showcase-mask-x {
-    max-width: 500px;
-    margin: 0 auto;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 7%,
-      #000 93%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 7%,
-      #000 93%,
-      transparent 100%
-    );
-  }
-
-  .showcase-mask-y {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 12%,
-      #000 76%,
-      transparent 97%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 12%,
-      #000 76%,
-      transparent 97%
-    );
+  .showcase-float {
+    max-width: 480px;
   }
 
   .showcase-render {
-    max-height: 255px;
+    max-height: 265px;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    mask-composite: intersect;
   }
 }
 
 /* COMPACT PHONES (<= 380PX) */
 @media (max-width: 380px) {
+  .hero-section {
+    padding-top: 86px;
+  }
+
+  .hero-container {
+    gap: 22px;
+  }
+
   .showcase-render {
     max-height: 220px;
   }

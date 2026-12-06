@@ -22,13 +22,13 @@
         </div>
       </div>
 
-      <!-- Bottom furniture showcase (decoded before reveal so text & image appear together) -->
+      <!-- Bottom furniture showcase (preloaded & decoded before reveal) -->
       <div class="hero-showcase-stage hero-reveal-item reveal-step-2" aria-hidden="true">
         <div class="showcase-aura"></div>
         <div class="showcase-float">
           <img
             ref="imgRef"
-            :src="heroShelvingImg"
+            :src="HERO_IMAGE_SRC"
             alt=""
             width="1376"
             height="768"
@@ -51,7 +51,37 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import ContactModal from "./ContactModal.vue";
-import heroShelvingImg from "../assets/hero-shelving.jpg";
+
+const HERO_IMAGE_SRC = "/hero-shelving.jpg";
+
+// Start preloading and GPU-decoding immediately when module evaluates (before mount)
+const preloadHeroImage = () => {
+  if (typeof window === "undefined") return Promise.resolve();
+
+  return new Promise((resolve) => {
+    const preloader = new Image();
+    preloader.decoding = "sync";
+    preloader.fetchPriority = "high";
+    preloader.src = HERO_IMAGE_SRC;
+
+    const finish = () => {
+      if (typeof preloader.decode === "function") {
+        preloader.decode().then(resolve).catch(resolve);
+      } else {
+        resolve();
+      }
+    };
+
+    if (preloader.complete && preloader.naturalWidth > 0) {
+      finish();
+    } else {
+      preloader.addEventListener("load", finish, { once: true });
+      preloader.addEventListener("error", resolve, { once: true });
+    }
+  });
+};
+
+const heroImagePreloadPromise = preloadHeroImage();
 
 const isModalOpen = ref(false);
 const heroSection = ref(null);
@@ -117,30 +147,22 @@ const fitTitle = async () => {
   }
 };
 
-// Wait until the hero image is fully downloaded and GPU-decoded before revealing the hero
-const waitForHeroImage = () => {
-  return new Promise((resolve) => {
-    const img = imgRef.value;
-    if (!img) {
-      resolve();
-      return;
-    }
+// Also ensure the DOM <img> element itself is decoded before flipping isReady
+const ensureDomImageDecoded = async () => {
+  await heroImagePreloadPromise;
+  const img = imgRef.value;
+  if (!img) return;
 
-    const decodeAndResolve = () => {
-      if (typeof img.decode === "function") {
-        img.decode().then(resolve).catch(resolve);
-      } else {
-        resolve();
-      }
-    };
-
-    if (img.complete && img.naturalWidth > 0) {
-      decodeAndResolve();
-    } else {
-      img.addEventListener("load", decodeAndResolve, { once: true });
+  if (!img.complete) {
+    await new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
       img.addEventListener("error", resolve, { once: true });
-    }
-  });
+    });
+  }
+
+  if (typeof img.decode === "function") {
+    await img.decode().catch(() => {});
+  }
 };
 
 // Ignore vertical resize events triggered by Telegram toolbars on mobile/tablet
@@ -173,13 +195,13 @@ onMounted(async () => {
     document.fonts && document.fonts.ready
       ? Promise.race([
           document.fonts.ready,
-          new Promise((resolve) => setTimeout(resolve, 250)),
+          new Promise((resolve) => setTimeout(resolve, 300)),
         ])
       : Promise.resolve();
 
   const imageReady = Promise.race([
-    waitForHeroImage(),
-    new Promise((resolve) => setTimeout(resolve, 1200)),
+    ensureDomImageDecoded(),
+    new Promise((resolve) => setTimeout(resolve, 4000)),
   ]);
 
   await Promise.all([fontsReady, imageReady]);
@@ -273,7 +295,7 @@ onBeforeUnmount(() => {
 }
 
 .hero-section.is-ready .reveal-step-2 {
-  transition-delay: 0.09s;
+  transition-delay: 0.06s;
 }
 
 /* HERO SECTION LAYOUT — pixel-locked --hero-h prevents Telegram WebView jitter */
